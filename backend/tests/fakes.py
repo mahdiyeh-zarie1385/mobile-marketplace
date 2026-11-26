@@ -1,0 +1,111 @@
+"""In-memory test doubles. Test-only code, not production implementation."""
+
+from datetime import datetime, timezone
+from types import SimpleNamespace
+from uuid import uuid4
+
+from app.modules.identity.domain.user import User
+
+
+def make_user(
+    email: str = "buyer@example.com",
+    password_hash: str = "argon2id$stored$hash",
+    roles: tuple[str, ...] = ("buyer",),
+    status: str = "active",
+    email_verified: bool = False,
+) -> User:
+    return User(
+        id=uuid4(),
+        email=email,
+        password_hash=password_hash,
+        status=status,
+        roles=roles,
+        email_verified=email_verified,
+        created_at=datetime.now(timezone.utc),
+        updated_at=datetime.now(timezone.utc),
+    )
+
+
+class FakePasswordHasher:
+    def __init__(
+        self, hash_value: str = "hashed-password", valid_password: str | None = None
+    ) -> None:
+        self.hash_value = hash_value
+        self.hashed_inputs: list[str] = []
+        self.verified_inputs: list[tuple[str, str]] = []
+        self._accepted: dict[str, str] = {}
+        if valid_password is not None:
+            self._accepted[valid_password] = hash_value
+
+    def hash(self, raw_password: str) -> str:
+        self.hashed_inputs.append(raw_password)
+        self._accepted[raw_password] = self.hash_value
+        return self.hash_value
+
+    def verify(self, raw_password: str, password_hash: str) -> bool:
+        self.verified_inputs.append((raw_password, password_hash))
+        return self._accepted.get(raw_password) == password_hash
+
+
+class FakeTokenService:
+    def __init__(self) -> None:
+        self.issued_for: list[User] = []
+
+    def issue_access_token(self, user: User) -> str:
+        self.issued_for.append(user)
+        return "signed.jwt.token"
+
+    def decode_access_token(self, token: str) -> dict[str, object]:
+        if token != "signed.jwt.token":
+            raise ValueError("invalid token")
+        return {"sub": "user-id", "roles": ["buyer"]}
+
+
+class FakeUserRepository:
+    def __init__(self, users: list[User] | None = None) -> None:
+        self._users: dict[str, User] = {}
+        for user in users or []:
+            self._users[user.email.lower()] = user
+        self.added: list[User] = []
+
+    def add(self, user: User) -> User:
+        if user.email.lower() in self._users:
+            from app.modules.identity.domain.errors import EmailAlreadyExistsError
+
+            raise EmailAlreadyExistsError("Email is already registered.")
+        self._users[user.email.lower()] = user
+        self.added.append(user)
+        return user
+
+    def get_by_email(self, email: str) -> User | None:
+        return self._users.get(email.strip().lower())
+
+    def get_by_id(self, user_id: object) -> User | None:
+        for user in self._users.values():
+            if str(user.id) == str(user_id):
+                return user
+        return None
+
+
+class FakeRateLimiter:
+    def __init__(self) -> None:
+        self.checked: list[str] = []
+
+    def check(self, key: str) -> None:
+        self.checked.append(key)
+
+
+def claims(**overrides: object) -> dict[str, object]:
+    base: dict[str, object] = {
+        "sub": "11111111-1111-1111-1111-111111111111",
+        "roles": ["buyer"],
+        "email_verified": False,
+        "iss": "marketplace",
+        "aud": "marketplace-clients",
+    }
+    base.update(overrides)
+    return base
+
+
+def simple_user_response(user: User) -> SimpleNamespace:
+    return SimpleNamespace(id=user.id, email=user.email, roles=user.roles)

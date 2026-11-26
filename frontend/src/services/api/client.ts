@@ -1,0 +1,35 @@
+const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api/v1'
+
+async function request<T>(
+  path: string,
+  options: RequestInit = {},
+  token: string | null = null,
+): Promise<T> {
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...(options.headers as Record<string, string> | undefined),
+  }
+  if (token) {
+    headers.Authorization = `Bearer ${token}`
+  }
+
+  const response = await fetch(`${API_BASE}${path}`, { ...options, headers })
+  if (!response.ok) {
+    const body = await response.json().catch(() => ({}))
+    const error = new Error('Request failed') as Error & {
+      response?: { status: number; data: unknown }
+    }
+    error.response = { status: response.status, data: body }
+    throw error
+  }
+  return (await response.json()) as T
+}
+
+export const apiClient = {
+  post<T>(path: string, payload: unknown): Promise<T> {
+    return request<T>(path, { method: 'POST', body: JSON.stringify(payload) })
+  },
+  get<T>(path: string, token?: string): Promise<T> {
+    return request<T>(path, { method: 'GET' }, token ?? null)
+  },
+}

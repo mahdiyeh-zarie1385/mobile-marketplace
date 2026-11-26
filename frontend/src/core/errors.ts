@@ -1,0 +1,16 @@
+const MESSAGES: Record<string, string> = {
+  AUTH_INVALID_CREDENTIALS: 'Invalid email or password.',
+  AUTH_EMAIL_ALREADY_EXISTS: 'An account with this email already exists.',
+  AUTH_INVALID_TOKEN: 'Your session has expired. Please sign in again.',
+  AUTH_RATE_LIMITED: 'Too many attempts. Please try again later.',
+  VALIDATION_ERROR: 'Please check your input and try again.',
+}
+
+interface ApiFailure {
+  response?: { data?: { error?: { code?: string } } }
+}
+
+export function mapAuthError(error: unknown): string {
+  const code = (error as ApiFailure)?.response?.data?.error?.code
+  return (code && MESSAGES[code]) || 'Something went wrong. Please try again.'
+}
