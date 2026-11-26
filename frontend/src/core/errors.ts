@@ -4,6 +4,9 @@ const MESSAGES: Record<string, string> = {
   AUTH_INVALID_TOKEN: 'Your session has expired. Please sign in again.',
   AUTH_RATE_LIMITED: 'Too many attempts. Please try again later.',
   VALIDATION_ERROR: 'Please check your input and try again.',
+  SELLER_PROFILE_ALREADY_EXISTS: 'A seller profile already exists for this account.',
+  SELLER_PROFILE_NOT_FOUND: 'Seller not found.',
+  SELLER_PROFILE_ERROR: 'Unable to save the seller profile.',
 }
 
 interface ApiFailure {

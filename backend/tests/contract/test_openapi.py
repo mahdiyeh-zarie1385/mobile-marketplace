@@ -11,3 +11,14 @@ def test_openapi_documents_auth_endpoints() -> None:
     assert "/api/v1/auth/login" in paths
     assert "/api/v1/users/me" in paths
     assert "post" in schema["paths"]["/api/v1/auth/login"]
+
+
+def test_openapi_documents_seller_profile_endpoints() -> None:
+    schema = create_app().openapi()
+
+    paths = set(schema["paths"])
+    assert "/api/v1/sellers/me" in paths
+    assert "/api/v1/sellers/{slug}" in paths
+    assert "post" in schema["paths"]["/api/v1/sellers/me"]
+    assert "put" in schema["paths"]["/api/v1/sellers/me"]
+    assert "get" in schema["paths"]["/api/v1/sellers/{slug}"]

@@ -1,5 +1,11 @@
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api/v1'
 
+let authToken: string | null = null
+
+export function setAuthToken(token: string | null): void {
+  authToken = token
+}
+
 async function request<T>(
   path: string,
   options: RequestInit = {},
@@ -9,8 +15,9 @@ async function request<T>(
     'Content-Type': 'application/json',
     ...(options.headers as Record<string, string> | undefined),
   }
-  if (token) {
-    headers.Authorization = `Bearer ${token}`
+  const bearer = token ?? authToken
+  if (bearer) {
+    headers.Authorization = `Bearer ${bearer}`
   }
 
   const response = await fetch(`${API_BASE}${path}`, { ...options, headers })
@@ -31,5 +38,8 @@ export const apiClient = {
   },
   get<T>(path: string, token?: string): Promise<T> {
     return request<T>(path, { method: 'GET' }, token ?? null)
+  },
+  put<T>(path: string, payload: unknown): Promise<T> {
+    return request<T>(path, { method: 'PUT', body: JSON.stringify(payload) })
   },
 }

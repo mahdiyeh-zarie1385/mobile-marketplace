@@ -13,9 +13,10 @@ def make_user(
     roles: tuple[str, ...] = ("buyer",),
     status: str = "active",
     email_verified: bool = False,
+    id: object | None = None,
 ) -> User:
     return User(
-        id=uuid4(),
+        id=id if id is not None else uuid4(),
         email=email,
         password_hash=password_hash,
         status=status,
@@ -109,3 +110,39 @@ def claims(**overrides: object) -> dict[str, object]:
 
 def simple_user_response(user: User) -> SimpleNamespace:
     return SimpleNamespace(id=user.id, email=user.email, roles=user.roles)
+
+
+class FakeSellerProfileStore:
+    """In-memory seller persistence gateway with the same atomic contract as the DB adapter."""
+
+    def __init__(self) -> None:
+        self._by_user: dict[str, object] = {}
+        self._by_slug: dict[str, object] = {}
+        self.granted_seller_roles: list[str] = []
+
+    def add(self, profile: object, grant_seller_role: bool = True) -> object:
+        from app.modules.sellers.domain.errors import SellerProfileAlreadyExistsError
+
+        user_key = str(profile.user_id)  # type: ignore[attr-defined]
+        if user_key in self._by_user or profile.slug in self._by_slug:  # type: ignore[attr-defined]
+            raise SellerProfileAlreadyExistsError("Seller profile already exists.")
+        self._by_user[user_key] = profile
+        self._by_slug[profile.slug] = profile  # type: ignore[attr-defined]
+        if grant_seller_role:
+            self.granted_seller_roles.append(user_key)
+        return profile
+
+    def slug_exists(self, slug: str) -> bool:
+        return slug in self._by_slug
+
+    def get_by_user_id(self, user_id: object) -> object | None:
+        return self._by_user.get(str(user_id))
+
+    def get_by_slug(self, slug: str) -> object | None:
+        return self._by_slug.get(slug)
+
+    def update(self, profile: object) -> object:
+        user_key = str(profile.user_id)  # type: ignore[attr-defined]
+        self._by_user[user_key] = profile
+        self._by_slug[profile.slug] = profile  # type: ignore[attr-defined]
+        return profile

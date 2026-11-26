@@ -4,6 +4,7 @@ from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 
 from app.api.v1.auth import router as auth_router
+from app.api.v1.sellers import router as sellers_router
 from app.api.v1.users import router as users_router
 from app.core.errors import (
     identity_error_handler,
@@ -21,6 +22,7 @@ def create_app() -> FastAPI:
     app.add_exception_handler(RequestValidationError, request_validation_error_handler)
     app.include_router(auth_router)
     app.include_router(users_router)
+    app.include_router(sellers_router)
 
     @app.get("/health")
     def health() -> dict[str, str]:

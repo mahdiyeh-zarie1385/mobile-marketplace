@@ -26,6 +26,10 @@ from app.modules.identity.ports.password_hasher import PasswordHasher
 from app.modules.identity.ports.rate_limiter import RateLimiter
 from app.modules.identity.ports.token_service import TokenService
 from app.modules.identity.ports.user_repository import UserRepository
+from app.modules.sellers.infrastructure.sqlalchemy_seller_profile_store import (
+    SqlAlchemySellerProfileStore,
+)
+from app.modules.sellers.ports.seller_profile_store import SellerProfileStore
 
 
 def get_settings() -> Settings:
@@ -62,6 +66,14 @@ def get_rate_limiter(
     settings: Annotated[Settings, Depends(get_settings)],
 ) -> RateLimiter:
     return cached_rate_limiter(settings.rate_limit_per_minute)
+
+
+def get_seller_profile_store(
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> Iterator[SellerProfileStore]:
+    factory = create_session_factory(settings)
+    with factory() as session:
+        yield SqlAlchemySellerProfileStore(session)
 
 
 def get_register_use_case(

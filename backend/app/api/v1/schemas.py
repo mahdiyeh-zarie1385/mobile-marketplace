@@ -30,3 +30,39 @@ class LoginResponse(BaseModel):
     token_type: str
     expires_in: int
     user: UserResponse
+
+
+class ContactInfoSchema(BaseModel):
+    email: str | None = None
+    phone: str | None = None
+    website: str | None = None
+
+
+class SellerProfileCreateRequest(BaseModel):
+    name: str
+    shop_name: str
+    bio: str = ""
+    contact_info: ContactInfoSchema
+
+
+class SellerProfileResponse(BaseModel):
+    id: UUID
+    user_id: UUID
+    name: str
+    shop_name: str
+    slug: str
+    bio: str
+    contact_info: dict[str, str]
+    status: str
+    created_at: datetime
+    updated_at: datetime
+
+
+class PublicSellerProfileResponse(BaseModel):
+    id: UUID
+    name: str
+    shop_name: str
+    slug: str
+    bio: str
+    contact_info: dict[str, str]
+    created_at: datetime
