@@ -153,6 +153,8 @@ class FakeProductRepository:
 
     def __init__(self) -> None:
         self._products: dict[str, object] = {}
+        self.seller_shop_names: dict[str, str] = {}
+        self.published_seller_ids: set[str] = set()
 
     def add(self, product: object) -> object:
         self._products[str(product.id)] = product  # type: ignore[attr-defined]
@@ -181,6 +183,98 @@ class FakeProductRepository:
             and product.status == "active"  # type: ignore[attr-defined]
         ]
         return matches[offset : offset + limit]
+
+    def add_product_for_seller(
+        self,
+        seller_profile_id: object,
+        title: str,
+        description: str,
+        price_minor_units: int,
+        currency: str,
+        category: str,
+    ) -> object:
+        from datetime import datetime, timedelta, timezone
+
+        from app.modules.catalog.domain.product import Product
+
+        created = datetime.now(timezone.utc) - timedelta(seconds=len(self._products))
+        product = Product(
+            id=uuid4(),
+            seller_profile_id=seller_profile_id,
+            title=title,
+            description=description,
+            price_minor_units=price_minor_units,
+            currency=currency,
+            stock_quantity=5,
+            category=category,
+            images=("https://cdn.example.com/a.jpg",),
+            status="active",
+            created_at=created,
+            updated_at=created,
+        )
+        return self.add(product)
+
+    def _public_items(self, query: object) -> list[object]:
+        from app.modules.catalog.domain.catalog_item import CatalogItem
+
+        term = getattr(query, "term", None)
+        if term:
+            term = term.replace(r"\%", "%").replace(r"\_", "_").lower()
+        category = getattr(query, "category", None)
+        currency = getattr(query, "currency", None)
+        minimum = getattr(query, "min_price_minor_units", None)
+        maximum = getattr(query, "max_price_minor_units", None)
+
+        matches: list[object] = []
+        for product in self._products.values():
+            seller_key = str(product.seller_profile_id)  # type: ignore[attr-defined]
+            if product.status != "active":  # type: ignore[attr-defined]
+                continue
+            if self.published_seller_ids and seller_key not in self.published_seller_ids:
+                continue
+            if term and term not in (
+                product.title.lower() + " " + product.description.lower()  # type: ignore[attr-defined]
+            ):
+                continue
+            if category and product.category.lower() != category:  # type: ignore[attr-defined]
+                continue
+            if currency and product.currency != currency:  # type: ignore[attr-defined]
+                continue
+            price = product.price_minor_units  # type: ignore[attr-defined]
+            if minimum is not None and price < minimum:
+                continue
+            if maximum is not None and price > maximum:
+                continue
+            matches.append(
+                CatalogItem(
+                    product=product,
+                    shop_name=self.seller_shop_names.get(seller_key, "Seller"),
+                )
+            )
+        matches.sort(key=lambda item: item.product.created_at, reverse=True)  # type: ignore[attr-defined]
+        return matches
+
+    def search_public(self, query: object) -> list[object]:
+        items = self._public_items(query)
+        offset = (getattr(query, "page", 1) - 1) * getattr(query, "page_size", 20)
+        return items[offset : offset + getattr(query, "page_size", 20)]
+
+    def count_public(self, query: object) -> int:
+        return len(self._public_items(query))
+
+    def get_public_by_id(self, product_id: object) -> object | None:
+        from app.modules.catalog.domain.catalog_item import CatalogItem
+
+        product = self._products.get(str(product_id))
+        if product is None or product.status != "active":  # type: ignore[attr-defined]
+            return None
+        seller_key = str(product.seller_profile_id)  # type: ignore[attr-defined]
+        if self.published_seller_ids and seller_key not in self.published_seller_ids:
+            return None
+        return CatalogItem(
+            product=product,
+            shop_name=self.seller_shop_names.get(seller_key, "Seller"),
+        )
 
     def count_active_by_seller(self, seller_profile_id: object) -> int:
         return len(self.list_active_by_seller(seller_profile_id, 1000, 0))

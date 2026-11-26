@@ -2,6 +2,8 @@
 
 from typing import Protocol, runtime_checkable
 
+from app.modules.catalog.domain.catalog_item import CatalogItem
+from app.modules.catalog.domain.catalog_query import CatalogQuery
 from app.modules.catalog.domain.product import Product
 
 
@@ -20,6 +22,12 @@ class ProductRepository(Protocol):
     ) -> list[Product]: ...
 
     def count_active_by_seller(self, seller_profile_id: object) -> int: ...
+
+    def search_public(self, query: CatalogQuery) -> list[CatalogItem]: ...
+
+    def count_public(self, query: CatalogQuery) -> int: ...
+
+    def get_public_by_id(self, product_id: object) -> CatalogItem | None: ...
 
     def update(self, product: Product) -> Product: ...
 

@@ -3,6 +3,8 @@ import { createRouter, createWebHistory } from 'vue-router'
 import LoginPage from '../modules/auth/pages/LoginPage.vue'
 import ProfilePage from '../modules/auth/pages/ProfilePage.vue'
 import RegisterPage from '../modules/auth/pages/RegisterPage.vue'
+import ProductCatalogPage from '../modules/catalog/pages/ProductCatalogPage.vue'
+import ProductDetailPage from '../modules/catalog/pages/ProductDetailPage.vue'
 import ProductFormPage from '../modules/catalog/pages/ProductFormPage.vue'
 import ProductListPage from '../modules/catalog/pages/ProductListPage.vue'
 import SellerProfileEditPage from '../modules/sellers/pages/SellerProfileEditPage.vue'
@@ -15,6 +17,13 @@ export const router = createRouter({
     { path: '/', redirect: '/login' },
     { path: '/login', name: 'login', component: LoginPage },
     { path: '/register', name: 'register', component: RegisterPage },
+    { path: '/products', name: 'product-catalog', component: ProductCatalogPage },
+    {
+      path: '/products/:id',
+      name: 'product-detail',
+      component: ProductDetailPage,
+      props: true,
+    },
     {
       path: '/profile',
       name: 'profile',

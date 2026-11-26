@@ -30,3 +30,33 @@ export interface ProductList {
   page: number
   page_size: number
 }
+
+export interface CatalogProduct {
+  id: string
+  title: string
+  description: string
+  price: string
+  currency: string
+  stock_quantity: number
+  category: string
+  images: string[]
+  shop_name: string
+  created_at: string
+}
+
+export interface CatalogParams {
+  q: string
+  category: string
+  min_price: string
+  max_price: string
+  currency: string
+  page: number
+  page_size: number
+}
+
+export interface CatalogList {
+  items: CatalogProduct[]
+  total: number
+  page: number
+  page_size: number
+}

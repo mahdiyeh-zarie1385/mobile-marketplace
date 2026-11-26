@@ -2,10 +2,13 @@
 
 from uuid import UUID
 
+from sqlalchemy import func, or_
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.infrastructure.database import ProductModel
+from app.infrastructure.database import ProductModel, SellerProfileModel
+from app.modules.catalog.domain.catalog_item import CatalogItem
+from app.modules.catalog.domain.catalog_query import CatalogQuery
 from app.modules.catalog.domain.errors import ProductValidationError
 from app.modules.catalog.domain.product import Product
 from app.modules.catalog.ports.product_repository import ProductRepository
@@ -99,6 +102,82 @@ class SqlAlchemyProductRepository(ProductRepository):
             )
             .count()
         )
+
+    def _public_query(self, query: CatalogQuery) -> object:
+        statement = (
+            self._session.query(ProductModel, SellerProfileModel)
+            .join(
+                SellerProfileModel,
+                ProductModel.seller_profile_id == SellerProfileModel.id,
+            )
+            .filter(
+                ProductModel.status == "active",
+                SellerProfileModel.status == "published",
+            )
+        )
+        if query.term:
+            pattern = f"%{query.term}%"
+            statement = statement.filter(
+                or_(
+                    ProductModel.title.ilike(pattern, escape="\\"),
+                    ProductModel.description.ilike(pattern, escape="\\"),
+                )
+            )
+        if query.category:
+            statement = statement.filter(
+                func.lower(ProductModel.category) == query.category
+            )
+        if query.currency:
+            statement = statement.filter(ProductModel.currency == query.currency)
+        if query.min_price_minor_units is not None:
+            statement = statement.filter(
+                ProductModel.price_minor_units >= query.min_price_minor_units
+            )
+        if query.max_price_minor_units is not None:
+            statement = statement.filter(
+                ProductModel.price_minor_units <= query.max_price_minor_units
+            )
+        return statement
+
+    @staticmethod
+    def _to_catalog_item(
+        product_model: ProductModel, seller_model: SellerProfileModel
+    ) -> CatalogItem:
+        return CatalogItem(
+            product=_to_domain(product_model),
+            shop_name=seller_model.shop_name,
+        )
+
+    def search_public(self, query: CatalogQuery) -> list[CatalogItem]:
+        statement = self._public_query(query)
+        rows = (
+            statement.order_by(ProductModel.created_at.desc(), ProductModel.id)
+            .offset((query.page - 1) * query.page_size)
+            .limit(query.page_size)
+            .all()
+        )
+        return [self._to_catalog_item(product, seller) for product, seller in rows]
+
+    def count_public(self, query: CatalogQuery) -> int:
+        return int(self._public_query(query).count())  # type: ignore[attr-defined]
+
+    def get_public_by_id(self, product_id: object) -> CatalogItem | None:
+        row = (
+            self._session.query(ProductModel, SellerProfileModel)
+            .join(
+                SellerProfileModel,
+                ProductModel.seller_profile_id == SellerProfileModel.id,
+            )
+            .filter(
+                ProductModel.id == str(product_id),
+                ProductModel.status == "active",
+                SellerProfileModel.status == "published",
+            )
+            .first()
+        )
+        if row is None:
+            return None
+        return self._to_catalog_item(row[0], row[1])
 
     def update(self, product: Product) -> Product:
         model = self._session.get(ProductModel, str(product.id))

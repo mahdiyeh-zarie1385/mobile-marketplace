@@ -99,3 +99,23 @@ class ProductListResponse(BaseModel):
     total: int
     page: int
     page_size: int
+
+
+class CatalogProductResponse(BaseModel):
+    id: UUID
+    title: str
+    description: str
+    price: str
+    currency: str
+    stock_quantity: int
+    category: str
+    images: list[str]
+    shop_name: str
+    created_at: datetime
+
+
+class CatalogProductListResponse(BaseModel):
+    items: list[CatalogProductResponse]
+    total: int
+    page: int
+    page_size: int
