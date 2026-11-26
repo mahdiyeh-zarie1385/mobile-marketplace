@@ -7,6 +7,9 @@ const MESSAGES: Record<string, string> = {
   SELLER_PROFILE_ALREADY_EXISTS: 'A seller profile already exists for this account.',
   SELLER_PROFILE_NOT_FOUND: 'Seller not found.',
   SELLER_PROFILE_ERROR: 'Unable to save the seller profile.',
+  PRODUCT_FORBIDDEN: 'Only sellers can manage products.',
+  PRODUCT_NOT_FOUND: 'Product not found.',
+  PRODUCT_ERROR: 'Unable to save the product.',
 }
 
 interface ApiFailure {

@@ -146,3 +146,49 @@ class FakeSellerProfileStore:
         self._by_user[user_key] = profile
         self._by_slug[profile.slug] = profile  # type: ignore[attr-defined]
         return profile
+
+
+class FakeProductRepository:
+    """In-memory product store scoped by seller profile id."""
+
+    def __init__(self) -> None:
+        self._products: dict[str, object] = {}
+
+    def add(self, product: object) -> object:
+        self._products[str(product.id)] = product  # type: ignore[attr-defined]
+        return product
+
+    def get_by_id(self, product_id: object) -> object | None:
+        return self._products.get(str(product_id))
+
+    def get_by_id_for_seller(
+        self, product_id: object, seller_profile_id: object
+    ) -> object | None:
+        product = self._products.get(str(product_id))
+        if product is None or str(product.seller_profile_id) != str(seller_profile_id):  # type: ignore[attr-defined]
+            return None
+        if product.status == "archived":  # type: ignore[attr-defined]
+            return None
+        return product
+
+    def list_active_by_seller(
+        self, seller_profile_id: object, limit: int, offset: int
+    ) -> list[object]:
+        matches = [
+            product
+            for product in self._products.values()
+            if str(product.seller_profile_id) == str(seller_profile_id)  # type: ignore[attr-defined]
+            and product.status == "active"  # type: ignore[attr-defined]
+        ]
+        return matches[offset : offset + limit]
+
+    def count_active_by_seller(self, seller_profile_id: object) -> int:
+        return len(self.list_active_by_seller(seller_profile_id, 1000, 0))
+
+    def update(self, product: object) -> object:
+        self._products[str(product.id)] = product  # type: ignore[attr-defined]
+        return product
+
+    def archive(self, product: object) -> object:
+        self._products[str(product.id)] = product  # type: ignore[attr-defined]
+        return product

@@ -29,6 +29,9 @@ async function request<T>(
     error.response = { status: response.status, data: body }
     throw error
   }
+  if (response.status === 204) {
+    return undefined as T
+  }
   return (await response.json()) as T
 }
 
@@ -41,5 +44,8 @@ export const apiClient = {
   },
   put<T>(path: string, payload: unknown): Promise<T> {
     return request<T>(path, { method: 'PUT', body: JSON.stringify(payload) })
+  },
+  delete<T>(path: string): Promise<T> {
+    return request<T>(path, { method: 'DELETE' })
   },
 }

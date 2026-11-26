@@ -66,3 +66,36 @@ class PublicSellerProfileResponse(BaseModel):
     bio: str
     contact_info: dict[str, str]
     created_at: datetime
+
+
+class ProductCreateRequest(BaseModel):
+    title: str
+    description: str = ""
+    price: str
+    currency: str
+    stock_quantity: int
+    category: str
+    images: list[str] = []
+
+
+class ProductResponse(BaseModel):
+    id: UUID
+    seller_profile_id: UUID
+    title: str
+    description: str
+    price: str
+    price_minor_units: int
+    currency: str
+    stock_quantity: int
+    category: str
+    images: list[str]
+    status: str
+    created_at: datetime
+    updated_at: datetime
+
+
+class ProductListResponse(BaseModel):
+    items: list[ProductResponse]
+    total: int
+    page: int
+    page_size: int

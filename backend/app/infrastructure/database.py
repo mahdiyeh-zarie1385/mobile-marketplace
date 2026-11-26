@@ -3,7 +3,16 @@
 from datetime import datetime
 from functools import lru_cache
 
-from sqlalchemy import Boolean, DateTime, JSON, String, create_engine, ForeignKey
+from sqlalchemy import (
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Integer,
+    JSON,
+    String,
+    create_engine,
+)
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 from app.core.config import Settings
@@ -39,6 +48,28 @@ class SellerProfileModel(Base):
     bio: Mapped[str] = mapped_column(String(1000), nullable=False, default="")
     contact_info: Mapped[dict[str, str]] = mapped_column(JSON, nullable=False, default=dict)
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="published")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class ProductModel(Base):
+    __tablename__ = "products"
+    __table_args__ = (
+        CheckConstraint("stock_quantity >= 0", name="ck_products_stock_non_negative"),
+    )
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True)
+    seller_profile_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("seller_profiles.id"), nullable=False, index=True
+    )
+    title: Mapped[str] = mapped_column(String(200), nullable=False)
+    description: Mapped[str] = mapped_column(String(5000), nullable=False, default="")
+    price_minor_units: Mapped[int] = mapped_column(Integer, nullable=False)
+    currency: Mapped[str] = mapped_column(String(3), nullable=False)
+    stock_quantity: Mapped[int] = mapped_column(Integer, nullable=False)
+    category: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
+    images: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)
+    status: Mapped[str] = mapped_column(String(32), nullable=False, default="active")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
 

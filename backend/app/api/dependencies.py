@@ -8,10 +8,17 @@ from fastapi import Depends, Header
 
 from app.core.config import Settings, load_settings
 from app.infrastructure.database import create_session_factory
+from app.modules.catalog.domain.errors import ProductForbiddenError
+from app.modules.catalog.infrastructure.sqlalchemy_product_repository import (
+    SqlAlchemyProductRepository,
+)
+from app.modules.catalog.ports.product_repository import ProductRepository
 from app.modules.identity.application.login_user import LoginUser
 from app.modules.identity.application.register_user import RegisterUser
 from app.modules.identity.domain.errors import InvalidTokenError
+from app.modules.identity.domain.errors import IdentityError
 from app.modules.identity.domain.user import User
+from app.modules.sellers.application.get_seller_profile import GetSellerProfile
 from app.modules.identity.infrastructure.argon2_password_hasher import (
     Argon2PasswordHasher,
 )
@@ -74,6 +81,26 @@ def get_seller_profile_store(
     factory = create_session_factory(settings)
     with factory() as session:
         yield SqlAlchemySellerProfileStore(session)
+
+
+def get_product_repository(
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> Iterator[ProductRepository]:
+    factory = create_session_factory(settings)
+    with factory() as session:
+        yield SqlAlchemyProductRepository(session)
+
+
+def get_current_seller_profile(
+    current_user: Annotated[User, Depends(get_current_user)],
+    seller_store: Annotated[SellerProfileStore, Depends(get_seller_profile_store)],
+) -> dict[str, object]:
+    if "seller" not in current_user.roles:
+        raise ProductForbiddenError("A seller profile is required for this action.")
+    try:
+        return GetSellerProfile(seller_store).by_user_id(current_user.id)
+    except IdentityError as exc:
+        raise ProductForbiddenError("A seller profile is required for this action.") from exc
 
 
 def get_register_use_case(
