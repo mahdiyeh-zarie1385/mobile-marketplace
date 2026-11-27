@@ -61,6 +61,9 @@ For every new feature:
 | F-018 | Reporting, operational dashboards, exports | P2 | Proposed | F-010, F-015 | `docs/features/F-018-reporting/SPEC.md` | `docs/features/F-018-reporting/PLAN.md` |
 | F-019 | Production hardening, backup/restore, observability, security review | P0 | Proposed | F-001–F-015, F-020 | `docs/features/F-019-production-readiness/SPEC.md` | `docs/features/F-019-production-readiness/PLAN.md` |
 | F-020 | Role-based access control and seller/admin authorization | P0 | Proposed | F-002, F-003 | `docs/features/F-020-rbac/SPEC.md` | `docs/features/F-020-rbac/PLAN.md` |
+| F-021 | Auth pages UI redesign (nav, hero, responsive form card) | P3 | Done | F-002 | `docs/features/F-021-auth-ui-redesign/SPEC.md` | `docs/features/F-021-auth-ui-redesign/PLAN.md` |
+| F-022 | Persian RTL auth UI (Vazirmatn, Farsi text, Digikala-inspired layout) | P3 | Done | F-021 | `docs/features/F-022-persian-auth-ui/SPEC.md` | `docs/features/F-022-persian-auth-ui/PLAN.md` |
+| F-023 | Post-login redirect & role dashboards | P2 | Done | F-002, F-003, F-004 | `docs/features/F-023-post-login-dashboard/SPEC.md` | `docs/features/F-023-post-login-dashboard/PLAN.md` |
 
 ## Current sprint
 
@@ -79,3 +82,12 @@ No sprint has been committed yet. Select work only from tasks whose status is `R
 | 2026-11-27 | F-004 completed with TDD: catalog domain/use cases, seller-scoped product API, Alembic revision 0003, Vue list/add/edit/delete-confirmation pages. Archived products return 404; writes require a seller profile. PostgreSQL verification still pending (no local instance). |
 | 2026-11-27 | Product Catalog/Search/Filter intake approved as F-005: public `/catalog/products` endpoints, currency-scoped price filters, active products from published sellers, literal escaped case-insensitive search. F-007 deferred; downstream dependencies repointed. |
 | 2026-11-27 | F-005 completed with TDD: public catalog query/repository/API (search, category, price+currency, pagination), Vue catalog grid and detail pages. No schema change. PostgreSQL verification still pending (no local instance). |
+| 2026-11-27 | F-021 intake approved as UI-only redesign of Login/Register; no behavior, API, or data changes. |
+| 2026-11-27 | F-021 completed: shared AuthLayout (top nav, hero, form card), modern responsive CSS, redesigned Login/Register. All 34 frontend tests and production build pass; existing auth behavior unchanged. |
+| 2026-11-27 | F-022 intake approved: RTL/Farsi auth UI; visible-text assertions updated to Persian, behavior/selectors unchanged. |
+| 2026-11-27 | F-022 completed: global RTL + Vazirmatn font, Persian nav/hero/forms/alerts on auth pages, App header translated. All 34 frontend tests and production build pass. Other feature pages remain English (follow-up). |
+| 2026-11-27 | Bug fix: frontend API base URL default corrected from `localhost` to `127.0.0.1:8000/api/v1`; added `.env.example` and 3 URL-contract tests (37 frontend tests pass, build clean). |
+| 2026-11-27 | Follow-up bug fix: base URL is now hardcoded (no `VITE_API_BASE_URL` override) because a stale env value still redirected requests to `/v1/models`. Removed `.env.example`; added a regression test proving env vars cannot override the URL. 38 frontend tests pass, build clean. |
+| 2026-11-27 | Bug fix: added CORSMiddleware to `backend/app/main.py` for browser preflight requests from localhost/127.0.0.1 ports 5173/5174; auth router prefix and POST methods verified. 9 new CORS contract tests; 140 backend tests pass. |
+| 2026-11-27 | F-023 intake created for role-aware post-login redirect and dashboards; approval pending. |
+| 2026-11-27 | F-023 completed: role-based redirect after login/register (auto-login on register), buyer and seller dashboards, shared auth-aware navbar with display name and logout. 45 frontend tests pass; build clean. |

@@ -2,6 +2,13 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+const { pushMock } = vi.hoisted(() => ({ pushMock: vi.fn() }))
+
+vi.mock('vue-router', async () => {
+  const actual = await vi.importActual<typeof import('vue-router')>('vue-router')
+  return { ...actual, useRouter: () => ({ push: pushMock }) }
+})
+
 vi.mock('../../src/modules/auth/api', () => ({
   authApi: {
     login: vi.fn(),
@@ -29,6 +36,7 @@ describe('RegisterPage', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.clearAllMocks()
+    pushMock.mockClear()
   })
 
   it('renders email, password, and confirmation fields', () => {
@@ -47,7 +55,7 @@ describe('RegisterPage', () => {
 
     await wrapper.get('form').trigger('submit')
 
-    expect(wrapper.get('[data-test="error"]').text()).toContain('8 characters')
+    expect(wrapper.get('[data-test="error"]').text()).toContain('۸ کاراکتر')
     expect(mockedApi.register).not.toHaveBeenCalled()
   })
 
@@ -59,12 +67,19 @@ describe('RegisterPage', () => {
 
     await wrapper.get('form').trigger('submit')
 
-    expect(wrapper.get('[data-test="error"]').text()).toContain('do not match')
+    expect(wrapper.get('[data-test="error"]').text()).toContain('یکسان نیستند')
     expect(mockedApi.register).not.toHaveBeenCalled()
   })
 
-  it('registers the account and shows a success state', async () => {
+  it('registers, logs in, and redirects to the customer dashboard', async () => {
     mockedApi.register.mockResolvedValue(registeredUser)
+    mockedApi.login.mockResolvedValue({
+      access_token: 'jwt-token-value',
+      token_type: 'bearer',
+      expires_in: 900,
+      user: registeredUser,
+    })
+    mockedApi.me.mockResolvedValue(registeredUser)
     const wrapper = mount(RegisterPage)
     const store = useAuthStore()
     await wrapper.get('input[name="email"]').setValue('  Buyer@Example.com ')
@@ -78,8 +93,9 @@ describe('RegisterPage', () => {
       email: 'Buyer@Example.com',
       password: 'valid-password',
     })
-    expect(store.token).toBeNull()
-    expect(wrapper.get('[data-test="success"]').text()).toContain('Account created')
+    expect(store.token).toBe('jwt-token-value')
+    expect(wrapper.get('[data-test="success"]').text()).toContain('حساب شما ایجاد شد')
+    expect(pushMock).toHaveBeenCalledWith('/dashboard')
   })
 
   it('maps a duplicate-email error to a readable message', async () => {
@@ -94,6 +110,6 @@ describe('RegisterPage', () => {
     await wrapper.get('form').trigger('submit')
     await flushPromises()
 
-    expect(wrapper.get('[data-test="error"]').text()).toContain('already exists')
+    expect(wrapper.get('[data-test="error"]').text()).toContain('از قبل وجود دارد')
   })
 })

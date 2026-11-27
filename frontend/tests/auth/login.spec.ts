@@ -2,6 +2,17 @@ import { mount, flushPromises } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+const { pushMock } = vi.hoisted(() => ({ pushMock: vi.fn() }))
+
+vi.mock('vue-router', async () => {
+  const actual = await vi.importActual<typeof import('vue-router')>('vue-router')
+  return { ...actual, useRouter: () => ({ push: pushMock }) }
+})
+
+vi.mock('../../src/modules/sellers/api', () => ({
+  sellerApi: { getMine: vi.fn().mockResolvedValue({ shop_name: 'فروشگاه تست' }) },
+}))
+
 vi.mock('../../src/modules/auth/api', () => ({
   authApi: {
     login: vi.fn(),
@@ -34,13 +45,14 @@ describe('LoginPage', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
     vi.clearAllMocks()
+    pushMock.mockClear()
   })
 
   it('renders email and password fields with accessible labels', () => {
     const wrapper = mount(LoginPage)
 
-    expect(wrapper.get('label[for="email"]').text()).toContain('Email')
-    expect(wrapper.get('label[for="password"]').text()).toContain('Password')
+    expect(wrapper.get('label[for="email"]').text()).toContain('ایمیل')
+    expect(wrapper.get('label[for="password"]').text()).toContain('رمز عبور')
     expect(wrapper.get('input[name="email"]').attributes('type')).toBe('email')
     expect(wrapper.get('input[name="password"]').attributes('type')).toBe('password')
   })
@@ -50,7 +62,7 @@ describe('LoginPage', () => {
     await wrapper.get('input[name="password"]').setValue('valid-password')
     await wrapper.get('form').trigger('submit')
 
-    expect(wrapper.get('[data-test="error"]').text()).toContain('Email is required')
+    expect(wrapper.get('[data-test="error"]').text()).toContain('ایمیل الزامی است')
     expect(mockedApi.login).not.toHaveBeenCalled()
   })
 
@@ -81,7 +93,7 @@ describe('LoginPage', () => {
     await wrapper.get('form').trigger('submit')
     await flushPromises()
 
-    expect(wrapper.get('[data-test="error"]').text()).toBe('Invalid email or password.')
+    expect(wrapper.get('[data-test="error"]').text()).toBe('ایمیل یا رمز عبور اشتباه است.')
   })
 
   it('keeps the token in memory only after a successful login', async () => {
@@ -99,6 +111,20 @@ describe('LoginPage', () => {
     expect(store.token).toBe('jwt-token-value')
     expect(storage?.getItem('token') ?? null).toBeNull()
     expect(mockedApi.me).toHaveBeenCalledWith('jwt-token-value')
-    expect(wrapper.get('[data-test="success"]').text()).toContain('Signed in')
+    expect(wrapper.get('[data-test="success"]').text()).toContain('وارد شدید')
+    expect(pushMock).toHaveBeenCalledWith('/dashboard')
+  })
+
+  it('redirects a seller to the seller dashboard', async () => {
+    mockedApi.login.mockResolvedValue(loginResponse)
+    mockedApi.me.mockResolvedValue({ ...loginResponse.user, roles: ['seller'] })
+    const wrapper = mount(LoginPage)
+    await wrapper.get('input[name="email"]').setValue('seller@example.com')
+    await wrapper.get('input[name="password"]').setValue('valid-password')
+
+    await wrapper.get('form').trigger('submit')
+    await flushPromises()
+
+    expect(pushMock).toHaveBeenCalledWith('/seller/dashboard')
   })
 })

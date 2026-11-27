@@ -1,10 +1,9 @@
 <script setup lang="ts">
+import AppNavbar from './components/layout/AppNavbar.vue'
 import { RouterView } from 'vue-router'
 </script>
 
 <template>
-  <header>
-    <h1>Mobile Phone Accessories Marketplace</h1>
-  </header>
+  <AppNavbar />
   <RouterView />
 </template>

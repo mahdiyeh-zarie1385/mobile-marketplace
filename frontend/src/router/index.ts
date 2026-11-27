@@ -2,6 +2,8 @@ import { createRouter, createWebHistory } from 'vue-router'
 
 import LoginPage from '../modules/auth/pages/LoginPage.vue'
 import ProfilePage from '../modules/auth/pages/ProfilePage.vue'
+import DashboardPage from '../modules/dashboard/pages/DashboardPage.vue'
+import SellerDashboardPage from '../modules/dashboard/pages/SellerDashboardPage.vue'
 import RegisterPage from '../modules/auth/pages/RegisterPage.vue'
 import ProductCatalogPage from '../modules/catalog/pages/ProductCatalogPage.vue'
 import ProductDetailPage from '../modules/catalog/pages/ProductDetailPage.vue'
@@ -17,6 +19,18 @@ export const router = createRouter({
     { path: '/', redirect: '/login' },
     { path: '/login', name: 'login', component: LoginPage },
     { path: '/register', name: 'register', component: RegisterPage },
+    {
+      path: '/dashboard',
+      name: 'dashboard',
+      component: DashboardPage,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/seller/dashboard',
+      name: 'seller-dashboard',
+      component: SellerDashboardPage,
+      meta: { requiresAuth: true, requiresSeller: true },
+    },
     { path: '/products', name: 'product-catalog', component: ProductCatalogPage },
     {
       path: '/products/:id',
@@ -66,8 +80,12 @@ export const router = createRouter({
 
 // UX-only guard; authorization is always enforced by the backend.
 router.beforeEach((to) => {
-  if (to.meta.requiresAuth && !useAuthStore().token) {
+  const store = useAuthStore()
+  if (to.meta.requiresAuth && !store.token) {
     return { name: 'login' }
+  }
+  if (to.meta.requiresSeller && !store.user?.roles.includes('seller')) {
+    return { name: 'dashboard' }
   }
   return true
 })

@@ -1,0 +1,47 @@
+<script setup lang="ts">
+import { useRouter } from 'vue-router'
+
+import { useAuthStore } from '../../stores/auth'
+
+const store = useAuthStore()
+const router = useRouter()
+
+async function logout(): Promise<void> {
+  store.logout()
+  await router.push('/login')
+}
+</script>
+
+<template>
+  <header class="top-nav" data-test="top-nav">
+    <RouterLink to="/products" class="brand">
+      <span class="brand-mark" data-test="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+          <rect x="6" y="2" width="12" height="20" rx="3" fill="currentColor" opacity=".9" />
+          <rect x="8" y="5" width="8" height="13" rx="1.5" fill="#fff" opacity=".85" />
+          <circle cx="12" cy="19.3" r="1" fill="currentColor" />
+        </svg>
+      </span>
+      <span class="brand-name">مارکتپلیس لوازم جانبی موبایل</span>
+    </RouterLink>
+
+    <nav class="nav-links" aria-label="منوی اصلی">
+      <RouterLink to="/products">فروشگاه</RouterLink>
+      <template v-if="store.token">
+        <span class="nav-user" data-test="nav-user">{{ store.displayName }}</span>
+        <button
+          type="button"
+          class="nav-logout"
+          data-test="logout"
+          @click="logout"
+        >
+          خروج
+        </button>
+      </template>
+      <template v-else>
+        <RouterLink to="/login">ورود</RouterLink>
+        <RouterLink to="/register" class="nav-cta">ثبت نام</RouterLink>
+      </template>
+    </nav>
+  </header>
+</template>

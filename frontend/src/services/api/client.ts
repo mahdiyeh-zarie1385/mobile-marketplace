@@ -1,4 +1,6 @@
-const API_BASE = import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000/api/v1'
+// Hardcoded for local development. Do not use VITE_API_BASE_URL here:
+// a wrong env value previously redirected requests to /v1/models (404).
+const API_BASE = 'http://127.0.0.1:8000/api/v1'
 
 let authToken: string | null = null
 

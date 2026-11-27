@@ -20,3 +20,20 @@ export function mapAuthError(error: unknown): string {
   const code = (error as ApiFailure)?.response?.data?.error?.code
   return (code && MESSAGES[code]) || 'Something went wrong. Please try again.'
 }
+
+const PERSIAN_MESSAGES: Record<string, string> = {
+  AUTH_INVALID_CREDENTIALS: 'ایمیل یا رمز عبور اشتباه است.',
+  AUTH_EMAIL_ALREADY_EXISTS: 'حسابی با این ایمیل از قبل وجود دارد.',
+  AUTH_INVALID_TOKEN: 'جلسه شما منقضی شده است. لطفاً دوباره وارد شوید.',
+  AUTH_RATE_LIMITED: 'تلاش‌های زیادی انجام شد. لطفاً کمی بعد دوباره تلاش کنید.',
+  VALIDATION_ERROR: 'لطفاً ورودی‌های خود را بررسی کنید.',
+}
+
+// Used only by the Persian auth pages so other modules keep their existing messages.
+export function mapAuthErrorFa(error: unknown): string {
+  const code = (error as ApiFailure)?.response?.data?.error?.code
+  return (
+    (code && PERSIAN_MESSAGES[code]) ||
+    'مشکلی پیش آمد. لطفاً دوباره تلاش کنید.'
+  )
+}
