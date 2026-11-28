@@ -1,11 +1,9 @@
 <script setup lang="ts">
-import AppNavbar from './AppNavbar.vue'
+// AppNavbar is rendered once by App.vue for every route.
 </script>
 
 <template>
   <div class="auth-page">
-    <AppNavbar />
-
     <main class="auth-shell">
       <section class="hero" data-test="hero">
         <div class="hero-content">

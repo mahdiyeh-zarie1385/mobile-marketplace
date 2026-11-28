@@ -29,10 +29,8 @@ describe('Auth layout', () => {
   ])('%s page renders modern nav, hero and form card', (_name, Page) => {
     const wrapper = mount(Page)
 
-    const nav = wrapper.get('[data-test="top-nav"]')
-    expect(nav.text()).toContain('مارکتپلیس لوازم جانبی موبایل')
-    expect(wrapper.find('[data-test="brand-mark"]').exists()).toBe(true)
-
+    // The navbar is rendered once by App.vue (see no-duplication.spec.ts).
+    expect(wrapper.find('[data-test="top-nav"]').exists()).toBe(false)
     expect(wrapper.get('[data-test="hero"]').text()).toContain('همه چیز برای دستگاه‌های شما')
     expect(wrapper.find('[data-test="auth-card"]').exists()).toBe(true)
 
