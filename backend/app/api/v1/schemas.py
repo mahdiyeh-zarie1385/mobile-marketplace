@@ -3,7 +3,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class RegisterRequest(BaseModel):
@@ -116,6 +116,67 @@ class CatalogProductResponse(BaseModel):
 
 class CatalogProductListResponse(BaseModel):
     items: list[CatalogProductResponse]
+    total: int
+    page: int
+    page_size: int
+
+
+class AdminUserResponse(BaseModel):
+    id: UUID
+    email: str
+    roles: list[str]
+    status: str
+    email_verified: bool
+    created_at: datetime
+
+
+class AdminSellerResponse(BaseModel):
+    id: UUID
+    user_id: UUID
+    name: str
+    shop_name: str
+    slug: str
+    bio: str
+    contact_info: dict[str, str]
+    status: str
+    created_at: datetime
+
+
+class AdminProductResponse(BaseModel):
+    id: UUID
+    seller_profile_id: UUID
+    title: str
+    description: str
+    price: str
+    price_minor_units: int
+    currency: str
+    stock_quantity: int
+    category: str
+    images: list[str]
+    status: str
+    created_at: datetime
+
+
+class AdminRejectRequest(BaseModel):
+    reason: str = Field(min_length=1, max_length=500)
+
+
+class AdminUserListResponse(BaseModel):
+    items: list[AdminUserResponse]
+    total: int
+    page: int
+    page_size: int
+
+
+class AdminSellerListResponse(BaseModel):
+    items: list[AdminSellerResponse]
+    total: int
+    page: int
+    page_size: int
+
+
+class AdminProductListResponse(BaseModel):
+    items: list[AdminProductResponse]
     total: int
     page: int
     page_size: int

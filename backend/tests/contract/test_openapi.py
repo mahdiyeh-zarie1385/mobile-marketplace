@@ -42,3 +42,14 @@ def test_openapi_documents_public_catalog_endpoints() -> None:
     assert "/api/v1/catalog/products" in paths
     assert "/api/v1/catalog/products/{product_id}" in paths
     assert "get" in schema["paths"]["/api/v1/catalog/products"]
+
+
+def test_openapi_documents_admin_endpoints() -> None:
+    schema = create_app().openapi()
+
+    paths = set(schema["paths"])
+    assert "/api/v1/admin/users" in paths
+    assert "/api/v1/admin/sellers" in paths
+    assert "/api/v1/admin/products" in paths
+    assert "/api/v1/admin/sellers/{seller_id}/approve" in paths
+    assert "/api/v1/admin/sellers/{seller_id}/reject" in paths

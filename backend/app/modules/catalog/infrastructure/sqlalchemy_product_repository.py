@@ -103,6 +103,19 @@ class SqlAlchemyProductRepository(ProductRepository):
             .count()
         )
 
+    def list_all(self, limit: int, offset: int) -> list[Product]:
+        models = (
+            self._session.query(ProductModel)
+            .order_by(ProductModel.created_at.desc())
+            .offset(offset)
+            .limit(limit)
+            .all()
+        )
+        return [_to_domain(model) for model in models]
+
+    def count_all(self) -> int:
+        return int(self._session.query(ProductModel).count())
+
     def _public_query(self, query: CatalogQuery) -> object:
         statement = (
             self._session.query(ProductModel, SellerProfileModel)

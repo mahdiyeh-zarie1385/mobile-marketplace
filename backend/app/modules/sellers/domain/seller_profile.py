@@ -11,7 +11,9 @@ from app.modules.sellers.domain.value_objects import (
     ShopName,
 )
 
+PENDING_STATUS = "pending"
 PUBLISHED_STATUS = "published"
+REJECTED_STATUS = "rejected"
 
 
 @dataclass(slots=True)
@@ -23,7 +25,7 @@ class SellerProfile:
     slug: str
     bio: str
     contact_info: dict[str, str]
-    status: str = PUBLISHED_STATUS
+    status: str = PENDING_STATUS
     created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
 
@@ -46,7 +48,7 @@ class SellerProfile:
             slug=slug,
             bio=str(bio),
             contact_info=contact_info.provided(),
-            status=PUBLISHED_STATUS,
+            status=PENDING_STATUS,
             created_at=now,
             updated_at=now,
         )
@@ -70,6 +72,26 @@ class SellerProfile:
             created_at=self.created_at,
             updated_at=datetime.now(timezone.utc),
         )
+
+    def _with_status(self, status: str) -> "SellerProfile":
+        return SellerProfile(
+            id=self.id,
+            user_id=self.user_id,
+            name=self.name,
+            shop_name=self.shop_name,
+            slug=self.slug,
+            bio=self.bio,
+            contact_info=dict(self.contact_info),
+            status=status,
+            created_at=self.created_at,
+            updated_at=datetime.now(timezone.utc),
+        )
+
+    def approve(self) -> "SellerProfile":
+        return self._with_status(PUBLISHED_STATUS)
+
+    def reject(self) -> "SellerProfile":
+        return self._with_status(REJECTED_STATUS)
 
     def public_view(self) -> dict[str, object]:
         return {

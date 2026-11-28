@@ -45,7 +45,7 @@ def test_create_returns_201_with_profile(client: TestClient) -> None:
     assert body["shop_name"] == "Alice Cases"
     assert body["slug"] == "alice-cases"
     assert body["contact_info"] == {"email": "alice@example.com"}
-    assert body["status"] == "published"
+    assert body["status"] == "pending"
 
 
 def test_duplicate_create_returns_409(client: TestClient) -> None:

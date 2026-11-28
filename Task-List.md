@@ -50,20 +50,21 @@ For every new feature:
 | F-007 | (Deferred) Public discovery/detail — superseded by F-005 | P1 | Deferred | F-005 | — | — |
 | F-008 | Product comparison | P1 | Proposed | F-004, F-005 | `docs/features/F-008-comparison/SPEC.md` | `docs/features/F-008-comparison/PLAN.md` |
 | F-009 | Shopping cart, quantities, totals | P0 | Proposed | F-004, F-005, F-006 | `docs/features/F-009-cart/SPEC.md` | `docs/features/F-009-cart/PLAN.md` |
-| F-010 | Order lifecycle, transactional stock validation, idempotency | P0 | Proposed | F-002, F-004, F-006, F-009 | `docs/features/F-010-orders/SPEC.md` | `docs/features/F-010-orders/PLAN.md` |
-| F-011 | Buyer order history and order detail | P1 | Proposed | F-010 | `docs/features/F-011-buyer-orders/SPEC.md` | `docs/features/F-011-buyer-orders/PLAN.md` |
-| F-012 | Seller order management and fulfillment | P1 | Proposed | F-003, F-010 | `docs/features/F-012-seller-orders/SPEC.md` | `docs/features/F-012-seller-orders/PLAN.md` |
-| F-013 | Cancellation, returns, and refunds policy | P1 | Proposed | F-010, F-011, F-012 | `docs/features/F-013-returns/SPEC.md` | `docs/features/F-013-returns/PLAN.md` |
-| F-014 | Email notifications and order status messages | P1 | Proposed | F-010 | `docs/features/F-014-notifications/SPEC.md` | `docs/features/F-014-notifications/PLAN.md` |
+| F-010 | Admin panel (users, sellers, products, seller approval) | P1 | Done | F-002, F-003, F-004 | `docs/features/F-010-admin-panel/SPEC.md` | `docs/features/F-010-admin-panel/PLAN.md` |
+| F-011 | Buyer order history and order detail | P1 | Proposed | F-024 | `docs/features/F-011-buyer-orders/SPEC.md` | `docs/features/F-011-buyer-orders/PLAN.md` |
+| F-012 | Seller order management and fulfillment | P1 | Proposed | F-003, F-024 | `docs/features/F-012-seller-orders/SPEC.md` | `docs/features/F-012-seller-orders/PLAN.md` |
+| F-013 | Cancellation, returns, and refunds policy | P1 | Proposed | F-024, F-011, F-012 | `docs/features/F-013-returns/SPEC.md` | `docs/features/F-013-returns/PLAN.md` |
+| F-014 | Email notifications and order status messages | P1 | Proposed | F-024 | `docs/features/F-014-notifications/SPEC.md` | `docs/features/F-014-notifications/PLAN.md` |
 | F-015 | Platform administration, moderation, configuration, audit | P1 | Proposed | F-002, F-020 | `docs/features/F-015-admin/SPEC.md` | `docs/features/F-015-admin/PLAN.md` |
-| F-016 | Payment collection, refunds, payment webhooks | P2 | Proposed | F-010, F-014 | `docs/features/F-016-payments/SPEC.md` | `docs/features/F-016-payments/PLAN.md` |
-| F-017 | Shipping and fulfillment integrations | P2 | Proposed | F-010, F-012 | `docs/features/F-017-shipping/SPEC.md` | `docs/features/F-017-shipping/PLAN.md` |
-| F-018 | Reporting, operational dashboards, exports | P2 | Proposed | F-010, F-015 | `docs/features/F-018-reporting/SPEC.md` | `docs/features/F-018-reporting/PLAN.md` |
+| F-016 | Payment collection, refunds, payment webhooks | P2 | Proposed | F-024, F-014 | `docs/features/F-016-payments/SPEC.md` | `docs/features/F-016-payments/PLAN.md` |
+| F-017 | Shipping and fulfillment integrations | P2 | Proposed | F-024, F-012 | `docs/features/F-017-shipping/SPEC.md` | `docs/features/F-017-shipping/PLAN.md` |
+| F-018 | Reporting, operational dashboards, exports | P2 | Proposed | F-024, F-015 | `docs/features/F-018-reporting/SPEC.md` | `docs/features/F-018-reporting/PLAN.md` |
 | F-019 | Production hardening, backup/restore, observability, security review | P0 | Proposed | F-001–F-015, F-020 | `docs/features/F-019-production-readiness/SPEC.md` | `docs/features/F-019-production-readiness/PLAN.md` |
 | F-020 | Role-based access control and seller/admin authorization | P0 | Proposed | F-002, F-003 | `docs/features/F-020-rbac/SPEC.md` | `docs/features/F-020-rbac/PLAN.md` |
 | F-021 | Auth pages UI redesign (nav, hero, responsive form card) | P3 | Done | F-002 | `docs/features/F-021-auth-ui-redesign/SPEC.md` | `docs/features/F-021-auth-ui-redesign/PLAN.md` |
 | F-022 | Persian RTL auth UI (Vazirmatn, Farsi text, Digikala-inspired layout) | P3 | Done | F-021 | `docs/features/F-022-persian-auth-ui/SPEC.md` | `docs/features/F-022-persian-auth-ui/PLAN.md` |
 | F-023 | Post-login redirect & role dashboards | P2 | Done | F-002, F-003, F-004 | `docs/features/F-023-post-login-dashboard/SPEC.md` | `docs/features/F-023-post-login-dashboard/PLAN.md` |
+| F-024 | Order lifecycle, transactional stock validation, idempotency (moved from F-010) | P0 | Proposed | F-002, F-004, F-006, F-009 | `docs/features/F-024-orders/SPEC.md` | `docs/features/F-024-orders/PLAN.md` |
 
 ## Current sprint
 
@@ -91,3 +92,5 @@ No sprint has been committed yet. Select work only from tasks whose status is `R
 | 2026-11-27 | Bug fix: added CORSMiddleware to `backend/app/main.py` for browser preflight requests from localhost/127.0.0.1 ports 5173/5174; auth router prefix and POST methods verified. 9 new CORS contract tests; 140 backend tests pass. |
 | 2026-11-27 | F-023 intake created for role-aware post-login redirect and dashboards; approval pending. |
 | 2026-11-27 | F-023 completed: role-based redirect after login/register (auto-login on register), buyer and seller dashboards, shared auth-aware navbar with display name and logout. 45 frontend tests pass; build clean. |
+| 2026-11-28 | Admin Panel intake approved as F-010: one-time seed script for admin, new sellers start pending with admin approval, Orders tab placeholder, Order lifecycle moved to F-024. ADR-0006 accepted. |
+| 2026-11-28 | F-010 completed with TDD: admin role + require_admin dependency, admin users/sellers/products listing, seller approve/reject with audit log (migration 0004), seed_admin script, Farsi admin dashboard with sidebar and admin-only route guard. New sellers start pending. 153 backend + 52 frontend tests pass; migrations verified on SQLite; build clean. PostgreSQL verification still pending. |

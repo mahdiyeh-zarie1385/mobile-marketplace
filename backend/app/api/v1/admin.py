@@ -1,0 +1,111 @@
+"""Admin-only HTTP endpoints. All authorization is enforced by require_admin."""
+
+from typing import Annotated
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, Query
+
+from app.api.dependencies import (
+    get_audit_log_repository,
+    get_product_repository,
+    get_seller_profile_store,
+    get_user_repository,
+    require_admin,
+)
+from app.api.v1.schemas import (
+    AdminProductListResponse,
+    AdminProductResponse,
+    AdminRejectRequest,
+    AdminSellerListResponse,
+    AdminSellerResponse,
+    AdminUserListResponse,
+    AdminUserResponse,
+)
+from app.modules.admin.application.list_admin_records import (
+    ListProducts,
+    ListSellers,
+    ListUsers,
+)
+from app.modules.admin.application.set_seller_status import SetSellerStatus
+from app.modules.admin.ports.audit_log_repository import AuditLogRepository
+from app.modules.catalog.ports.product_repository import ProductRepository
+from app.modules.identity.domain.user import User
+from app.modules.sellers.domain.seller_profile import PUBLISHED_STATUS, REJECTED_STATUS
+from app.modules.sellers.ports.seller_profile_store import SellerProfileStore
+
+router = APIRouter(prefix="/api/v1/admin", tags=["admin"])
+
+
+@router.get("/users", response_model=AdminUserListResponse)
+def list_users(
+    admin: Annotated[User, Depends(require_admin)],
+    repository: Annotated[object, Depends(get_user_repository)],
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=20, ge=1, le=100),
+) -> AdminUserListResponse:
+    result = ListUsers(repository).execute(page, page_size)  # type: ignore[arg-type]
+    return AdminUserListResponse(
+        items=[AdminUserResponse(**user.public_view()) for user in result.items],
+        total=result.total,
+        page=result.page,
+        page_size=result.page_size,
+    )
+
+
+@router.get("/sellers", response_model=AdminSellerListResponse)
+def list_sellers(
+    admin: Annotated[User, Depends(require_admin)],
+    store: Annotated[SellerProfileStore, Depends(get_seller_profile_store)],
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=20, ge=1, le=100),
+) -> AdminSellerListResponse:
+    result = ListSellers(store).execute(page, page_size)
+    return AdminSellerListResponse(
+        items=[AdminSellerResponse(**seller.own_view()) for seller in result.items],
+        total=result.total,
+        page=result.page,
+        page_size=result.page_size,
+    )
+
+
+@router.get("/products", response_model=AdminProductListResponse)
+def list_products(
+    admin: Annotated[User, Depends(require_admin)],
+    repository: Annotated[ProductRepository, Depends(get_product_repository)],
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=20, ge=1, le=100),
+) -> AdminProductListResponse:
+    result = ListProducts(repository).execute(page, page_size)
+    return AdminProductListResponse(
+        items=[AdminProductResponse(**product.api_view()) for product in result.items],
+        total=result.total,
+        page=result.page,
+        page_size=result.page_size,
+    )
+
+
+@router.post("/sellers/{seller_id}/approve", response_model=AdminSellerResponse)
+def approve_seller(
+    seller_id: UUID,
+    admin: Annotated[User, Depends(require_admin)],
+    store: Annotated[SellerProfileStore, Depends(get_seller_profile_store)],
+    audit: Annotated[AuditLogRepository, Depends(get_audit_log_repository)],
+) -> AdminSellerResponse:
+    profile = SetSellerStatus(store, audit).execute(
+        admin.id, seller_id, PUBLISHED_STATUS
+    )
+    return AdminSellerResponse(**profile.own_view())
+
+
+@router.post("/sellers/{seller_id}/reject", response_model=AdminSellerResponse)
+def reject_seller(
+    seller_id: UUID,
+    payload: AdminRejectRequest,
+    admin: Annotated[User, Depends(require_admin)],
+    store: Annotated[SellerProfileStore, Depends(get_seller_profile_store)],
+    audit: Annotated[AuditLogRepository, Depends(get_audit_log_repository)],
+) -> AdminSellerResponse:
+    profile = SetSellerStatus(store, audit).execute(
+        admin.id, seller_id, REJECTED_STATUS, payload.reason
+    )
+    return AdminSellerResponse(**profile.own_view())

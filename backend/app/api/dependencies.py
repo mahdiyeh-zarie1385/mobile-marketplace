@@ -8,6 +8,12 @@ from fastapi import Depends, Header
 
 from app.core.config import Settings, load_settings
 from app.infrastructure.database import create_session_factory
+from app.modules.admin.domain.errors import AdminForbiddenError
+from app.modules.admin.domain.roles import ADMIN_ROLE
+from app.modules.admin.infrastructure.sqlalchemy_audit_log_repository import (
+    SqlAlchemyAuditLogRepository,
+)
+from app.modules.admin.ports.audit_log_repository import AuditLogRepository
 from app.modules.catalog.domain.errors import ProductForbiddenError
 from app.modules.catalog.infrastructure.sqlalchemy_product_repository import (
     SqlAlchemyProductRepository,
@@ -138,3 +144,19 @@ def get_current_user(
     if user is None or not user.is_active:
         raise InvalidTokenError("Access token is invalid or expired.")
     return user
+
+
+def require_admin(
+    current_user: Annotated[User, Depends(get_current_user)],
+) -> User:
+    if ADMIN_ROLE not in current_user.roles:
+        raise AdminForbiddenError("Administrator access is required.")
+    return current_user
+
+
+def get_audit_log_repository(
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> Iterator[AuditLogRepository]:
+    factory = create_session_factory(settings)
+    with factory() as session:
+        yield SqlAlchemyAuditLogRepository(session)

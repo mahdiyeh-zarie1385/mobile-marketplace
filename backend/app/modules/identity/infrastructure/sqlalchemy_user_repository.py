@@ -56,3 +56,28 @@ class SqlAlchemyUserRepository(UserRepository):
     def get_by_id(self, user_id: object) -> User | None:
         model = self._session.query(UserModel).filter(UserModel.id == str(user_id)).first()
         return _to_domain(model) if model else None
+
+    def list_all(self, limit: int, offset: int) -> list[User]:
+        models = (
+            self._session.query(UserModel)
+            .order_by(UserModel.created_at)
+            .offset(offset)
+            .limit(limit)
+            .all()
+        )
+        return [_to_domain(model) for model in models]
+
+    def count_all(self) -> int:
+        return int(self._session.query(UserModel).count())
+
+    def grant_role(self, user_id: object, role: str) -> User | None:
+        model = self._session.get(UserModel, str(user_id))
+        if model is None:
+            return None
+        roles = list(model.roles)
+        if role not in roles:
+            roles.append(role)
+            model.roles = roles
+            self._session.commit()
+            self._session.refresh(model)
+        return _to_domain(model)

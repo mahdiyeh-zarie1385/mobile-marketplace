@@ -87,6 +87,20 @@ class FakeUserRepository:
                 return user
         return None
 
+    def list_all(self, limit: int, offset: int) -> list[User]:
+        return list(self._users.values())[offset : offset + limit]
+
+    def count_all(self) -> int:
+        return len(self._users)
+
+    def grant_role(self, user_id: object, role: str) -> User | None:
+        user = self.get_by_id(user_id)
+        if user is None:
+            return None
+        if role not in user.roles:
+            user.roles = tuple(list(user.roles) + [role])
+        return user
+
 
 class FakeRateLimiter:
     def __init__(self) -> None:
@@ -146,6 +160,35 @@ class FakeSellerProfileStore:
         self._by_user[user_key] = profile
         self._by_slug[profile.slug] = profile  # type: ignore[attr-defined]
         return profile
+
+    def get_by_id(self, profile_id: object) -> object | None:
+        for profile in self._by_user.values():
+            if str(profile.id) == str(profile_id):  # type: ignore[attr-defined]
+                return profile
+        return None
+
+    def list_all(self, limit: int, offset: int) -> list[object]:
+        return list(self._by_user.values())[offset : offset + limit]
+
+    def count_all(self) -> int:
+        return len(self._by_user)
+
+
+class FakeAuditLogRepository:
+    def __init__(self) -> None:
+        self.entries: list[object] = []
+
+    def add(self, entry: object) -> object:
+        self.entries.append(entry)
+        return entry
+
+    def list_by_target(self, target_type: str, target_id: object) -> list[object]:
+        return [
+            entry
+            for entry in self.entries
+            if entry.target_type == target_type  # type: ignore[attr-defined]
+            and str(entry.target_id) == str(target_id)  # type: ignore[attr-defined]
+        ]
 
 
 class FakeProductRepository:
@@ -278,6 +321,12 @@ class FakeProductRepository:
 
     def count_active_by_seller(self, seller_profile_id: object) -> int:
         return len(self.list_active_by_seller(seller_profile_id, 1000, 0))
+
+    def list_all(self, limit: int, offset: int) -> list[object]:
+        return list(self._products.values())[offset : offset + limit]
+
+    def count_all(self) -> int:
+        return len(self._products)
 
     def update(self, product: object) -> object:
         self._products[str(product.id)] = product  # type: ignore[attr-defined]

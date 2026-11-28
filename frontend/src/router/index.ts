@@ -1,5 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
+import AdminDashboardPage from '../modules/admin/pages/AdminDashboardPage.vue'
+import { hasAdminRole } from '../modules/admin/guard'
 import LoginPage from '../modules/auth/pages/LoginPage.vue'
 import ProfilePage from '../modules/auth/pages/ProfilePage.vue'
 import DashboardPage from '../modules/dashboard/pages/DashboardPage.vue'
@@ -19,6 +21,12 @@ export const router = createRouter({
     { path: '/', redirect: '/login' },
     { path: '/login', name: 'login', component: LoginPage },
     { path: '/register', name: 'register', component: RegisterPage },
+    {
+      path: '/admin',
+      name: 'admin',
+      component: AdminDashboardPage,
+      meta: { requiresAuth: true, requiresAdmin: true },
+    },
     {
       path: '/dashboard',
       name: 'dashboard',
@@ -85,6 +93,9 @@ router.beforeEach((to) => {
     return { name: 'login' }
   }
   if (to.meta.requiresSeller && !store.user?.roles.includes('seller')) {
+    return { name: 'dashboard' }
+  }
+  if (to.meta.requiresAdmin && !hasAdminRole(store.user?.roles ?? [])) {
     return { name: 'dashboard' }
   }
   return true
