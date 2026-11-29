@@ -65,6 +65,7 @@ For every new feature:
 | F-022 | Persian RTL auth UI (Vazirmatn, Farsi text, Digikala-inspired layout) | P3 | Done | F-021 | `docs/features/F-022-persian-auth-ui/SPEC.md` | `docs/features/F-022-persian-auth-ui/PLAN.md` |
 | F-023 | Post-login redirect & role dashboards | P2 | Done | F-002, F-003, F-004 | `docs/features/F-023-post-login-dashboard/SPEC.md` | `docs/features/F-023-post-login-dashboard/PLAN.md` |
 | F-024 | Order lifecycle, transactional stock validation, idempotency (moved from F-010) | P0 | Proposed | F-002, F-004, F-006, F-009 | `docs/features/F-024-orders/SPEC.md` | `docs/features/F-024-orders/PLAN.md` |
+| F-025 | Admin panel UI redesign (RTL sidebar, stat cards, tables) | P3 | Done | F-010 | `docs/features/F-025-admin-ui-redesign/SPEC.md` | `docs/features/F-025-admin-ui-redesign/PLAN.md` |
 
 ## Current sprint
 
@@ -95,3 +96,4 @@ No sprint has been committed yet. Select work only from tasks whose status is `R
 | 2026-11-28 | Admin Panel intake approved as F-010: one-time seed script for admin, new sellers start pending with admin approval, Orders tab placeholder, Order lifecycle moved to F-024. ADR-0006 accepted. |
 | 2026-11-28 | F-010 completed with TDD: admin role + require_admin dependency, admin users/sellers/products listing, seller approve/reject with audit log (migration 0004), seed_admin script, Farsi admin dashboard with sidebar and admin-only route guard. New sellers start pending. 153 backend + 52 frontend tests pass; migrations verified on SQLite; build clean. PostgreSQL verification still pending. |
 | 2026-11-28 | Bug fix: removed duplicate AppNavbar from AuthLayout; navbar now renders once via App.vue on all routes. Added App-shell regression tests for /login and /register. 54 frontend tests pass, build clean. |
+| 2026-11-29 | F-025 completed: modern RTL admin dashboard with 5-item icon sidebar, stat cards, searchable/paginated data tables, responsive styles, Vazirmatn typography. All existing admin selectors/behavior preserved. 58 frontend tests pass, build clean. |

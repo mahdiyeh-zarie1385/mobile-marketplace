@@ -109,4 +109,67 @@ describe('AdminDashboardPage', () => {
 
     expect(wrapper.get('[data-test="orders-placeholder"]').text()).toContain('به زودی')
   })
+
+  it('renders five sidebar items and stat cards', async () => {
+    const wrapper = mount(AdminDashboardPage)
+    await flushPromises()
+
+    for (const testId of [
+      'tab-overview',
+      'tab-users',
+      'tab-sellers',
+      'tab-products',
+      'tab-orders',
+    ]) {
+      expect(wrapper.find(`[data-test="${testId}"]`).exists()).toBe(true)
+    }
+    expect(wrapper.findAll('[data-test="stat-card"]').length).toBeGreaterThanOrEqual(3)
+    expect(wrapper.text()).toContain('کل کاربران')
+    expect(wrapper.text()).toContain('کل محصولات')
+    expect(wrapper.text()).toContain('فروشندگان منتظر تایید')
+  })
+
+  it('searches the users table', async () => {
+    mockedApi.listUsers.mockResolvedValue({
+      ...emptyPage,
+      items: [user, { ...user, id: 'user-2', email: 'admin@example.com' }],
+      total: 2,
+    } as never)
+    const wrapper = mount(AdminDashboardPage)
+    await flushPromises()
+
+    await wrapper.get('[data-test="table-search"]').setValue('admin@example.com')
+
+    expect(wrapper.text()).toContain('admin@example.com')
+    expect(wrapper.text()).not.toContain('buyer@example.com')
+  })
+
+  it('paginates the users table', async () => {
+    mockedApi.listUsers.mockResolvedValue({
+      ...emptyPage,
+      items: Array.from({ length: 6 }, (_, index) => ({
+        ...user,
+        id: `user-${index}`,
+        email: `user${index}@example.com`,
+      })),
+      total: 6,
+    } as never)
+    const wrapper = mount(AdminDashboardPage)
+    await flushPromises()
+
+    expect(wrapper.findAll('[data-test="table-row"]')).toHaveLength(5)
+    await wrapper.get('[data-test="next-page"]').trigger('click')
+
+    expect(wrapper.findAll('[data-test="table-row"]')).toHaveLength(1)
+    expect(wrapper.text()).toContain('user5@example.com')
+  })
+
+  it('shows the overview panel when Home is selected', async () => {
+    const wrapper = mount(AdminDashboardPage)
+    await flushPromises()
+
+    await wrapper.get('[data-test="tab-overview"]').trigger('click')
+
+    expect(wrapper.get('[data-test="overview-panel"]').text()).toContain('نمای کلی')
+  })
 })
