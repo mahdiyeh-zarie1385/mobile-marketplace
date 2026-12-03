@@ -63,6 +63,8 @@ Do not write implementation first and retroactively add superficial tests. Tests
 - Security tests: authorization boundaries, object-level access (buyers cannot read others' orders; sellers cannot edit others' listings), input validation, rate limits, and session/token behavior.
 - Concurrency tests: simultaneous attempts to buy the last units of stock, and concurrent cart-to-order conversions. These must run against PostgreSQL.
 
+**Mandatory rule:** All new User Journeys must have corresponding End-to-End tests written using Playwright. A journey is not complete until its `frontend/e2e/*.spec.ts` test exists and covers the documented primary path.
+
 SQLite is useful for fast local tests, but it is not a substitute for PostgreSQL integration tests. Do not claim production-grade inventory or order concurrency based only on SQLite test results.
 
 ## 5. Architecture principles
