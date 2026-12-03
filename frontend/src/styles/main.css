@@ -961,3 +961,78 @@ a:hover {
     text-align: center;
   }
 }
+
+/* ---------- SRS-aligned dashboard panels ---------- */
+.dashboard-stats,
+.admin-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.85rem;
+  margin-bottom: 1.25rem;
+}
+
+.preview-badge {
+  display: inline-block;
+  width: fit-content;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.dashboard-note {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.attention-panel {
+  margin-top: 1.25rem;
+  padding: 1rem 1.15rem;
+  border-radius: 14px;
+  border: 1px solid #bfdbfe;
+  background: #eff6ff;
+}
+
+.attention-panel h3 {
+  margin: 0 0 0.4rem;
+  font-size: 0.9rem;
+  color: #1d4ed8;
+}
+
+.attention-panel p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: #334155;
+}
+
+.attention-panel button {
+  margin-top: 0.75rem;
+  border: 1px solid #93c5fd;
+  border-radius: 8px;
+  background: #fff;
+  color: #1d4ed8;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.45rem 0.8rem;
+  cursor: pointer;
+}
+
+.attention-panel small {
+  display: block;
+  margin-top: 0.6rem;
+  font-size: 0.72rem;
+  color: #64748b;
+}
+
+@media (max-width: 600px) {
+  .dashboard-stats,
+  .admin-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

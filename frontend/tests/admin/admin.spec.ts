@@ -172,4 +172,16 @@ describe('AdminDashboardPage', () => {
 
     expect(wrapper.get('[data-test="overview-panel"]').text()).toContain('نمای کلی')
   })
+
+  it('shows SRS operational metrics and attention panel on overview', async () => {
+    const wrapper = mount(AdminDashboardPage)
+    await flushPromises()
+
+    await wrapper.get('[data-test="tab-overview"]').trigger('click')
+
+    expect(wrapper.findAll('[data-test="admin-metric"]').length).toBeGreaterThanOrEqual(4)
+    expect(wrapper.text()).toContain('ثبت نام های جدید')
+    expect(wrapper.text()).toContain('خطاهای اعلان')
+    expect(wrapper.get('[data-test="attention-panel"]').text()).toContain('تایید فروشنده')
+  })
 })

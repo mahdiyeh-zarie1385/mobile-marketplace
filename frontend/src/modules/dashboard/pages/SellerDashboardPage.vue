@@ -1,15 +1,34 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 
 import { productApi } from '../../catalog/api'
 import type { Product } from '../../catalog/types'
 import { sellerApi } from '../../sellers/api'
 import type { SellerProfile } from '../../sellers/types'
 
+const LOW_STOCK_THRESHOLD = 5
+
 const profile = ref<SellerProfile | null>(null)
 const products = ref<Product[]>([])
 const error = ref<string | null>(null)
 const loading = ref(true)
+
+const sellerStats = computed(() => [
+  { label: 'کل محصولات', value: products.value.length, preview: false },
+  {
+    label: 'محصولات فعال',
+    value: products.value.filter((item) => item.status === 'active').length,
+    preview: false,
+  },
+  {
+    label: 'موجودی کم',
+    value: products.value.filter(
+      (item) => item.status === 'active' && item.stock_quantity <= LOW_STOCK_THRESHOLD,
+    ).length,
+    preview: false,
+  },
+  { label: 'در انتظار آمادهسازی', value: 3, preview: true },
+])
 
 onMounted(async () => {
   try {
@@ -45,6 +64,29 @@ onMounted(async () => {
       </div>
     </section>
 
+    <section class="dashboard-stats" aria-label="آمار فروشنده">
+      <article
+        v-for="stat in sellerStats"
+        :key="stat.label"
+        class="stat-card"
+        data-test="seller-stat"
+      >
+        <span class="stat-label">{{ stat.label }}</span>
+        <strong>{{ stat.value.toLocaleString('fa-IR') }}</strong>
+        <small v-if="stat.preview" class="preview-badge">پیش نمایش</small>
+        <small v-else>از کاتالوگ فعلی</small>
+      </article>
+    </section>
+
+    <section class="dashboard-card" data-test="fulfillment-panel">
+      <h2>آمادهسازی سفارشات</h2>
+      <p>سفارشات ورودی و وضعیت آمادهسازی به زودی از سرویس سفارشات نمایش داده می‌شوند.</p>
+      <div class="dashboard-actions">
+        <RouterLink to="/seller/products">مدیریت موجودی</RouterLink>
+        <RouterLink to="/sellers/me/edit">تکمیل پروفایل</RouterLink>
+      </div>
+    </section>
+
     <section v-if="profile" class="dashboard-card">
       <h2>اطلاعات فروشنده</h2>
       <p><strong>نام:</strong> {{ profile.name }}</p>
@@ -66,5 +108,7 @@ onMounted(async () => {
         </li>
       </ul>
     </section>
+
+    <p class="dashboard-note">شاخص «در انتظار آمادهسازی» پیش نمایش است تا سرویس سفارشات متصل شود.</p>
   </main>
 </template>

@@ -66,6 +66,8 @@ For every new feature:
 | F-023 | Post-login redirect & role dashboards | P2 | Done | F-002, F-003, F-004 | `docs/features/F-023-post-login-dashboard/SPEC.md` | `docs/features/F-023-post-login-dashboard/PLAN.md` |
 | F-024 | Order lifecycle, transactional stock validation, idempotency (moved from F-010) | P0 | Proposed | F-002, F-004, F-006, F-009 | `docs/features/F-024-orders/SPEC.md` | `docs/features/F-024-orders/PLAN.md` |
 | F-025 | Admin panel UI redesign (RTL sidebar, stat cards, tables) | P3 | Done | F-010 | `docs/features/F-025-admin-ui-redesign/SPEC.md` | `docs/features/F-025-admin-ui-redesign/PLAN.md` |
+| F-026 | SRS dashboard alignment (role stats, panels, preview states) | P2 | Done | F-003, F-004, F-010 | `docs/features/F-026-srs-analysis/SPEC.md` | `docs/features/F-026-srs-analysis/PLAN.md` |
+| F-027 | Detailed SRS user journeys (Buyer, Seller, Admin) | P3 | Done | F-026 | `docs/features/F-027-user-journeys/SPEC.md` | `docs/features/F-027-user-journeys/PLAN.md` |
 
 ## Current sprint
 
@@ -98,3 +100,6 @@ No sprint has been committed yet. Select work only from tasks whose status is `R
 | 2026-11-28 | Bug fix: removed duplicate AppNavbar from AuthLayout; navbar now renders once via App.vue on all routes. Added App-shell regression tests for /login and /register. 54 frontend tests pass, build clean. |
 | 2026-11-29 | F-025 completed: modern RTL admin dashboard with 5-item icon sidebar, stat cards, searchable/paginated data tables, responsive styles, Vazirmatn typography. All existing admin selectors/behavior preserved. 58 frontend tests pass, build clean. |
 | 2026-11-29 | Typography refinement: base font-size set to 14px; scaled down hero/card/admin/dashboard headings, stat-card values, table text, sidebar links, badges and pagination. RTL and responsive breakpoints unchanged. 58 frontend tests pass, build clean. |
+| 2026-12-03 | F-026 intake: SRS role analysis saved to `docs/features/F-026-srs-analysis/SRS_ANALYSIS.md`; dashboards to gain SRS-aligned stats/panels with preview data where order/cart APIs do not exist. |
+| 2026-12-03 | F-026 completed: role-by-role SRS inventory + 5 improvements documented; buyer/seller dashboards gained SRS stat cards and quick actions, admin gained FR-ADM-011 metrics and approval/audit attention panel. Preview badges mark mock values. 61 frontend tests pass, build clean. |
+| 2026-12-03 | F-027 completed: detailed step-by-step Buyer, Seller, and Admin journeys saved to `docs/features/F-027-user-journeys/USER_JOURNEYS.md`, with happy/alternative/failure paths, UI routes, SRS FR traceability, and implemented-vs-planned status labels. Documentation-only; all tests remain green. |

@@ -26,6 +26,14 @@ const stats = reactive({
   totalOrders: 890,
 })
 
+// FR-ADM-011: operational metrics. Values without a backend endpoint are previews.
+const operationalMetrics = [
+  { label: 'ثبت نام های جدید', value: 248 },
+  { label: 'سفارشات', value: 890 },
+  { label: 'لغو شده', value: 34 },
+  { label: 'خطاهای اعلان', value: 7 },
+]
+
 const navigation: Array<{ id: Tab; label: string; icon: string }> = [
   {
     id: 'overview',
@@ -256,10 +264,29 @@ onMounted(refresh)
       <section v-if="activeTab === 'overview'" class="admin-panel" data-test="overview-panel">
         <h2>نمای کلی بازار</h2>
         <p>خلاصه‌ای از وضعیت کاربران، فروشندگان و محصولات بازار.</p>
+
+        <div class="admin-stats admin-metrics">
+          <article v-for="metric in operationalMetrics" :key="metric.label" class="stat-card" data-test="admin-metric">
+            <span class="stat-label">{{ metric.label }}</span>
+            <strong>{{ metric.value.toLocaleString('fa-IR') }}</strong>
+            <small class="preview-badge">پیش نمایش</small>
+          </article>
+        </div>
+
         <div class="overview-grid">
           <article><h3>کاربران فعال</h3><p>{{ stats.totalUsers.toLocaleString('fa-IR') }}</p></article>
           <article><h3>محصولات فعال</h3><p>{{ stats.totalProducts.toLocaleString('fa-IR') }}</p></article>
         </div>
+
+        <aside class="attention-panel" data-test="attention-panel">
+          <h3>نیاز به اقدام</h3>
+          <p>
+            {{ stats.pendingSellers.toLocaleString('fa-IR') }} فروشنده در انتظار تایید هستند.
+            درخواست‌ها را در تب <strong>تایید فروشنده</strong> بررسی کنید.
+          </p>
+          <button type="button" @click="select('sellers')">رفتن به تایید فروشنده</button>
+          <small>تمام اقدامات مدیریتی در ثبت رویدادها (FR-ADM-004) ذخیره می‌شوند.</small>
+        </aside>
       </section>
 
       <template v-else-if="activeTab !== 'orders'">
