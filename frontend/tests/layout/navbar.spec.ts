@@ -11,6 +11,7 @@ vi.mock('vue-router', async () => {
 
 import AppNavbar from '../../src/components/layout/AppNavbar.vue'
 import { useAuthStore } from '../../src/stores/auth'
+import { useThemeStore } from '../../src/stores/theme'
 
 describe('AppNavbar', () => {
   beforeEach(() => {
@@ -25,6 +26,16 @@ describe('AppNavbar', () => {
     expect(wrapper.text()).toContain('ورود')
     expect(wrapper.text()).toContain('ثبت نام')
     expect(wrapper.find('[data-test="logout"]').exists()).toBe(false)
+  })
+
+  it('toggles dark mode from the navbar', async () => {
+    const theme = useThemeStore()
+    const wrapper = mount(AppNavbar)
+
+    await wrapper.get('[data-test="theme-toggle"]').trigger('click')
+
+    expect(theme.isDark).toBe(true)
+    expect(document.documentElement.classList.contains('dark')).toBe(true)
   })
 
   it('shows the user name and a logout button when logged in', async () => {

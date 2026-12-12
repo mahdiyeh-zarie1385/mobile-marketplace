@@ -267,6 +267,7 @@ class FakeProductRepository:
         currency = getattr(query, "currency", None)
         minimum = getattr(query, "min_price_minor_units", None)
         maximum = getattr(query, "max_price_minor_units", None)
+        min_discount = getattr(query, "min_discount_percent", None)
 
         matches: list[object] = []
         for product in self._products.values():
@@ -284,6 +285,15 @@ class FakeProductRepository:
             if currency and product.currency != currency:  # type: ignore[attr-defined]
                 continue
             price = product.price_minor_units  # type: ignore[attr-defined]
+            if min_discount is not None:
+                from app.modules.catalog.domain.value_objects import discount_percent
+
+                actual = discount_percent(
+                    price,
+                    getattr(product, "discount_price_minor_units", None),
+                )
+                if actual < min_discount:
+                    continue
             if minimum is not None and price < minimum:
                 continue
             if maximum is not None and price > maximum:

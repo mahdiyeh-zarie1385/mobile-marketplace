@@ -11,6 +11,7 @@ from app.modules.catalog.domain.catalog_item import CatalogItem
 from app.modules.catalog.domain.catalog_query import CatalogQuery
 from app.modules.catalog.domain.errors import ProductValidationError
 from app.modules.catalog.domain.product import Product
+from app.modules.catalog.domain.value_objects import discount_percent
 from app.modules.catalog.ports.product_repository import ProductRepository
 
 
@@ -22,6 +23,8 @@ def _to_domain(model: ProductModel) -> Product:
         description=model.description,
         price_minor_units=model.price_minor_units,
         currency=model.currency,
+        discount_price_minor_units=model.discount_price_minor_units,
+        discount_currency=model.discount_currency,
         stock_quantity=model.stock_quantity,
         category=model.category,
         images=tuple(model.images),
@@ -43,6 +46,8 @@ class SqlAlchemyProductRepository(ProductRepository):
             description=product.description,
             price_minor_units=product.price_minor_units,
             currency=product.currency,
+            discount_price_minor_units=product.discount_price_minor_units,
+            discount_currency=product.discount_currency,
             stock_quantity=product.stock_quantity,
             category=product.category,
             images=list(product.images),
@@ -161,18 +166,31 @@ class SqlAlchemyProductRepository(ProductRepository):
             shop_name=seller_model.shop_name,
         )
 
-    def search_public(self, query: CatalogQuery) -> list[CatalogItem]:
-        statement = self._public_query(query)
+    def _matching_rows(self, query: CatalogQuery) -> list[tuple[ProductModel, SellerProfileModel]]:
         rows = (
-            statement.order_by(ProductModel.created_at.desc(), ProductModel.id)
-            .offset((query.page - 1) * query.page_size)
-            .limit(query.page_size)
+            self._public_query(query)  # type: ignore[attr-defined]
+            .order_by(ProductModel.created_at.desc(), ProductModel.id)
             .all()
         )
+        if query.min_discount_percent is None:
+            return rows
+        return [
+            row
+            for row in rows
+            if discount_percent(
+                row[0].price_minor_units, row[0].discount_price_minor_units
+            )
+            >= query.min_discount_percent
+        ]
+
+    def search_public(self, query: CatalogQuery) -> list[CatalogItem]:
+        rows = self._matching_rows(query)
+        start = (query.page - 1) * query.page_size
+        rows = rows[start : start + query.page_size]
         return [self._to_catalog_item(product, seller) for product, seller in rows]
 
     def count_public(self, query: CatalogQuery) -> int:
-        return int(self._public_query(query).count())  # type: ignore[attr-defined]
+        return len(self._matching_rows(query))
 
     def get_public_by_id(self, product_id: object) -> CatalogItem | None:
         row = (
@@ -200,6 +218,8 @@ class SqlAlchemyProductRepository(ProductRepository):
         model.description = product.description
         model.price_minor_units = product.price_minor_units
         model.currency = product.currency
+        model.discount_price_minor_units = product.discount_price_minor_units
+        model.discount_currency = product.discount_currency
         model.stock_quantity = product.stock_quantity
         model.category = product.category
         model.images = list(product.images)

@@ -78,6 +78,8 @@ class ProductModel(Base):
     description: Mapped[str] = mapped_column(String(5000), nullable=False, default="")
     price_minor_units: Mapped[int] = mapped_column(Integer, nullable=False)
     currency: Mapped[str] = mapped_column(String(3), nullable=False)
+    discount_price_minor_units: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    discount_currency: Mapped[str | None] = mapped_column(String(3), nullable=True)
     stock_quantity: Mapped[int] = mapped_column(Integer, nullable=False)
     category: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
     images: Mapped[list[str]] = mapped_column(JSON, nullable=False, default=list)

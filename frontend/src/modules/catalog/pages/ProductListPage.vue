@@ -2,9 +2,11 @@
 import { onMounted, ref } from 'vue'
 
 import { mapAuthError } from '../../../core/errors'
+import { useToastStore } from '../../../stores/toast'
 import { productApi } from '../api'
 import type { Product } from '../types'
 
+const toast = useToastStore()
 const products = ref<Product[]>([])
 const error = ref<string | null>(null)
 const loading = ref(true)
@@ -29,8 +31,10 @@ async function archive(id: string): Promise<void> {
     await productApi.archive(id)
     products.value = products.value.filter((product) => product.id !== id)
     confirmingId.value = null
+    toast.success('محصول بایگانی شد.')
   } catch (cause) {
     error.value = mapAuthError(cause)
+    toast.error(error.value)
   }
 }
 

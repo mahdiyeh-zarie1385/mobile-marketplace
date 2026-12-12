@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 
+import SkeletonCard from '../../../components/ui/SkeletonCard.vue'
 import { productApi } from '../../catalog/api'
 import type { Product } from '../../catalog/types'
 import { sellerApi } from '../../sellers/api'
@@ -52,7 +53,9 @@ onMounted(async () => {
       <p v-if="profile">مدیریت پروفایل و محصولات فروشگاه خود را در اینجا انجام دهید.</p>
 
       <p v-if="error" class="form-alert error" role="alert">{{ error }}</p>
-      <p v-else-if="loading">در حال بارگذاری…</p>
+      <div v-else-if="loading" class="dashboard-stats">
+        <SkeletonCard v-for="index in 4" :key="index" :lines="2" />
+      </div>
 
       <div v-if="profile" class="dashboard-actions">
         <RouterLink class="btn-primary" to="/seller/products/new">افزودن محصول</RouterLink>

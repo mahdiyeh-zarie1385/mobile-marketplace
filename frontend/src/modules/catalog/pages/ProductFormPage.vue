@@ -2,15 +2,20 @@
 import { onMounted, ref } from 'vue'
 
 import { mapAuthError } from '../../../core/errors'
+import { aiApi } from '../../ai/api'
+import { useToastStore } from '../../../stores/toast'
 import { productApi } from '../api'
 import type { ProductPayload } from '../types'
 
 const props = withDefaults(defineProps<{ id?: string | null }>(), { id: null })
+const toast = useToastStore()
 
 const title = ref('')
 const description = ref('')
 const price = ref('')
 const currency = ref('EUR')
+const discountPrice = ref('')
+const discountCurrency = ref('EUR')
 const stockQuantity = ref('0')
 const category = ref('')
 const images = ref('')
@@ -26,6 +31,8 @@ onMounted(async () => {
     description.value = product.description
     price.value = product.price
     currency.value = product.currency
+    discountPrice.value = product.discount_price ?? ''
+    discountCurrency.value = product.discount_currency ?? product.currency
     stockQuantity.value = String(product.stock_quantity)
     category.value = product.category
     images.value = product.images.join(', ')
@@ -53,7 +60,7 @@ function validate(): ProductPayload | null {
     error.value = 'Stock must be a non-negative whole number.'
     return null
   }
-  return {
+  const payload: ProductPayload = {
     title: title.value.trim(),
     description: description.value,
     price: price.value.trim(),
@@ -65,6 +72,29 @@ function validate(): ProductPayload | null {
       .map((url) => url.trim())
       .filter(Boolean),
   }
+  if (discountPrice.value.trim()) {
+    payload.discount_price = discountPrice.value.trim()
+    payload.discount_currency = discountCurrency.value.trim().toUpperCase()
+  }
+  return payload
+}
+
+async function generateDescription(): Promise<void> {
+  if (!title.value.trim()) {
+    error.value = 'برای تولید توضیح، ابتدا عنوان محصول را وارد کنید.'
+    return
+  }
+  busy.value = true
+  try {
+    const result = await aiApi.generateDescription(title.value.trim())
+    description.value = result.description ?? ''
+    toast.success('توضیح هوشمند ایجاد شد.')
+  } catch (cause) {
+    error.value = mapAuthError(cause)
+    toast.error(error.value)
+  } finally {
+    busy.value = false
+  }
 }
 
 async function submit(): Promise<void> {
@@ -75,12 +105,15 @@ async function submit(): Promise<void> {
     if (props.id) {
       await productApi.update(props.id, payload)
       success.value = 'Product updated.'
+      toast.success('محصول بهروزرسانی شد.')
     } else {
       await productApi.create(payload)
       success.value = 'Product created.'
+      toast.success('محصول اضافه شد.')
     }
   } catch (cause) {
     error.value = mapAuthError(cause)
+    toast.error(error.value)
   } finally {
     busy.value = false
   }
@@ -98,6 +131,15 @@ async function submit(): Promise<void> {
       <div>
         <label for="description">Description</label>
         <textarea id="description" name="description" v-model="description"></textarea>
+        <button
+          type="button"
+          class="btn-secondary"
+          data-test="generate-description"
+          :disabled="busy"
+          @click="generateDescription"
+        >
+          تولید هوشمند توضیحات
+        </button>
       </div>
       <div>
         <label for="price">Price</label>
@@ -106,6 +148,14 @@ async function submit(): Promise<void> {
       <div>
         <label for="currency">Currency</label>
         <input id="currency" name="currency" v-model="currency" />
+      </div>
+      <div>
+        <label for="discount_price">Discount price (optional)</label>
+        <input id="discount_price" name="discount_price" v-model="discountPrice" inputmode="decimal" />
+      </div>
+      <div>
+        <label for="discount_currency">Discount currency</label>
+        <input id="discount_currency" name="discount_currency" v-model="discountCurrency" />
       </div>
       <div>
         <label for="stock_quantity">Stock quantity</label>

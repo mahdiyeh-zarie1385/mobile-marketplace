@@ -112,6 +112,16 @@ describe('SellerDashboardPage', () => {
     )
   })
 
+  it('shows skeleton cards while the seller dashboard loads', async () => {
+    vi.mocked(sellerApi.getMine).mockReturnValue(new Promise(() => {}))
+    vi.mocked(productApi.list).mockReturnValue(new Promise(() => {}))
+
+    const wrapper = mount(SellerDashboardPage)
+    await flushPromises()
+
+    expect(wrapper.findAll('[data-test="skeleton-card"]').length).toBeGreaterThan(0)
+  })
+
   it('shows SRS-aligned seller summary and fulfillment panel', async () => {
     vi.mocked(sellerApi.getMine).mockResolvedValue({
       id: 'profile-1',

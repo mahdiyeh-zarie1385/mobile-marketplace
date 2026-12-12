@@ -8,6 +8,7 @@ from app.modules.catalog.domain.value_objects import (
     Money,
     StockQuantity,
     Title,
+    parse_discount,
 )
 from app.modules.catalog.ports.product_repository import ProductRepository
 
@@ -26,14 +27,23 @@ class CreateProduct:
         stock_quantity: int,
         category: str,
         images: list[str],
+        discount_price: str | None = None,
+        discount_currency: str | None = None,
     ) -> Product:
+        money = Money.from_decimal_string(price, currency)
+        discount = None
+        if discount_price and discount_currency:
+            discount = parse_discount(
+                discount_price, discount_currency, price, currency
+            )
         product = Product.create(
             seller_profile_id=seller_profile_id,
             title=Title(title),
             description=Description(description),
-            money=Money.from_decimal_string(price, currency),
+            money=money,
             stock=StockQuantity(stock_quantity),
             category=Category(category),
             images=ImageUrls(images),
+            discount=discount,
         )
         return self._repository.add(product)

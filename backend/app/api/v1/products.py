@@ -43,6 +43,8 @@ def create_product(
         stock_quantity=payload.stock_quantity,
         category=payload.category,
         images=payload.images,
+        discount_price=payload.discount_price,
+        discount_currency=payload.discount_currency,
     )
     return ProductResponse(**product.api_view())
 
@@ -93,6 +95,8 @@ def update_product(
         stock_quantity=payload.stock_quantity,
         category=payload.category,
         images=payload.images,
+        discount_price=payload.discount_price,
+        discount_currency=payload.discount_currency,
     )
     return ProductResponse(**product.api_view())
 

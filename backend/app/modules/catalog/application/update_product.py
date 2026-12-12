@@ -12,6 +12,7 @@ from app.modules.catalog.domain.value_objects import (
     Money,
     StockQuantity,
     Title,
+    parse_discount,
 )
 from app.modules.catalog.ports.product_repository import ProductRepository
 
@@ -31,6 +32,8 @@ class UpdateProduct:
         stock_quantity: int,
         category: str,
         images: list[str],
+        discount_price: str | None = None,
+        discount_currency: str | None = None,
     ) -> Product:
         existing = self._repository.get_by_id_for_seller(product_id, seller_profile_id)
         if existing is None:
@@ -39,12 +42,20 @@ class UpdateProduct:
                 raise ProductNotFoundError("Product not found.")
             raise ProductForbiddenError("You cannot edit another seller's product.")
 
+        money = Money.from_decimal_string(price, currency)
+        discount = None
+        if discount_price and discount_currency:
+            discount = parse_discount(
+                discount_price, discount_currency, price, currency
+            )
+
         updated = existing.update_fields(
             title=Title(title),
             description=Description(description),
-            money=Money.from_decimal_string(price, currency),
+            money=money,
             stock=StockQuantity(stock_quantity),
             category=Category(category),
             images=ImageUrls(images),
+            discount=discount,
         )
         return self._repository.update(updated)

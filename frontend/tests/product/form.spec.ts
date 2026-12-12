@@ -1,4 +1,5 @@
 import { flushPromises, mount } from '@vue/test-utils'
+import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('../../src/modules/catalog/api', () => ({
@@ -24,6 +25,9 @@ const product = {
   price: '19.99',
   price_minor_units: 1999,
   currency: 'EUR',
+  discount_price: null,
+  discount_currency: null,
+  discount_percent: 0,
   stock_quantity: 10,
   category: 'cases',
   images: ['https://cdn.example.com/case.jpg'],
@@ -46,6 +50,7 @@ async function fill(wrapper: ReturnType<typeof mount>) {
 
 describe('ProductFormPage', () => {
   beforeEach(() => {
+    setActivePinia(createPinia())
     vi.clearAllMocks()
   })
 

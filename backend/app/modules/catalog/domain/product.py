@@ -6,6 +6,7 @@ from uuid import uuid4
 
 from app.modules.catalog.domain.value_objects import (
     Category,
+    discount_percent,
     Description,
     ImageUrls,
     Money,
@@ -28,6 +29,8 @@ class Product:
     stock_quantity: int
     category: str
     images: tuple[str, ...]
+    discount_price_minor_units: int | None = None
+    discount_currency: str | None = None
     status: str = ACTIVE_STATUS
     created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
@@ -42,6 +45,7 @@ class Product:
         stock: StockQuantity,
         category: Category,
         images: ImageUrls,
+        discount: Money | None = None,
     ) -> "Product":
         now = datetime.now(timezone.utc)
         return cls(
@@ -54,6 +58,8 @@ class Product:
             stock_quantity=stock.value,
             category=str(category),
             images=images.values,
+            discount_price_minor_units=discount.amount_minor_units if discount else None,
+            discount_currency=discount.currency if discount else None,
             status=ACTIVE_STATUS,
             created_at=now,
             updated_at=now,
@@ -67,6 +73,7 @@ class Product:
         stock: StockQuantity,
         category: Category,
         images: ImageUrls,
+        discount: Money | None = None,
     ) -> "Product":
         return Product(
             id=self.id,
@@ -78,6 +85,8 @@ class Product:
             stock_quantity=stock.value,
             category=str(category),
             images=images.values,
+            discount_price_minor_units=discount.amount_minor_units if discount else None,
+            discount_currency=discount.currency if discount else None,
             status=self.status,
             created_at=self.created_at,
             updated_at=datetime.now(timezone.utc),
@@ -94,6 +103,8 @@ class Product:
             stock_quantity=self.stock_quantity,
             category=self.category,
             images=self.images,
+            discount_price_minor_units=self.discount_price_minor_units,
+            discount_currency=self.discount_currency,
             status=ARCHIVED_STATUS,
             created_at=self.created_at,
             updated_at=datetime.now(timezone.utc),
@@ -111,6 +122,17 @@ class Product:
             ).display(),
             "price_minor_units": self.price_minor_units,
             "currency": self.currency,
+            "discount_price": (
+                Money.from_minor_units(
+                    self.discount_price_minor_units, self.discount_currency or self.currency
+                ).display()
+                if self.discount_price_minor_units is not None
+                else None
+            ),
+            "discount_currency": self.discount_currency,
+            "discount_percent": discount_percent(
+                self.price_minor_units, self.discount_price_minor_units
+            ),
             "stock_quantity": self.stock_quantity,
             "category": self.category,
             "images": list(self.images),

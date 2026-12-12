@@ -2,8 +2,10 @@
 import { useRouter } from 'vue-router'
 
 import { useAuthStore } from '../../stores/auth'
+import { useThemeStore } from '../../stores/theme'
 
 const store = useAuthStore()
+const theme = useThemeStore()
 const router = useRouter()
 
 async function logout(): Promise<void> {
@@ -27,6 +29,16 @@ async function logout(): Promise<void> {
 
     <nav class="nav-links" aria-label="منوی اصلی">
       <RouterLink to="/products">فروشگاه</RouterLink>
+      <button
+        type="button"
+        class="nav-theme"
+        data-test="theme-toggle"
+        :aria-label="theme.isDark ? 'روشن کردن حالت شب' : 'فعال کردن حالت شب'"
+        :aria-pressed="theme.isDark"
+        @click="theme.toggle()"
+      >
+        {{ theme.isDark ? '☀' : '☾' }}
+      </button>
       <template v-if="store.token">
         <span class="nav-user" data-test="nav-user">{{ store.displayName }}</span>
         <button

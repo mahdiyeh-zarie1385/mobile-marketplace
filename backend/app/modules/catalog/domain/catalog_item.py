@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 
 from app.modules.catalog.domain.product import Product
-from app.modules.catalog.domain.value_objects import Money
+from app.modules.catalog.domain.value_objects import Money, discount_percent
 
 
 @dataclass(frozen=True)
@@ -20,6 +20,19 @@ class CatalogItem:
                 self.product.price_minor_units, self.product.currency
             ).display(),
             "currency": self.product.currency,
+            "discount_price": (
+                Money.from_minor_units(
+                    self.product.discount_price_minor_units,
+                    self.product.discount_currency or self.product.currency,
+                ).display()
+                if self.product.discount_price_minor_units is not None
+                else None
+            ),
+            "discount_currency": self.product.discount_currency,
+            "discount_percent": discount_percent(
+                self.product.price_minor_units,
+                self.product.discount_price_minor_units,
+            ),
             "stock_quantity": self.product.stock_quantity,
             "category": self.product.category,
             "images": list(self.product.images),

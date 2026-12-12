@@ -26,6 +26,7 @@ def list_products(
     min_price: str | None = None,
     max_price: str | None = None,
     currency: str | None = None,
+    min_discount_percent: int | None = Query(default=None, ge=0, le=100),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=100),
 ) -> CatalogProductListResponse:
@@ -35,6 +36,7 @@ def list_products(
         min_price=min_price,
         max_price=max_price,
         currency=currency,
+        min_discount_percent=min_discount_percent,
         page=page,
         page_size=page_size,
     )

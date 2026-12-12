@@ -18,6 +18,7 @@ class CatalogQuery:
     min_price_minor_units: int | None
     max_price_minor_units: int | None
     currency: str | None
+    min_discount_percent: int | None
     page: int
     page_size: int
 
@@ -29,6 +30,7 @@ class CatalogQuery:
         min_price: str | None = None,
         max_price: str | None = None,
         currency: str | None = None,
+        min_discount_percent: int | None = None,
         page: int = 1,
         page_size: int = DEFAULT_PAGE_SIZE,
     ) -> "CatalogQuery":
@@ -57,6 +59,9 @@ class CatalogQuery:
             if minimum is not None and maximum is not None and minimum > maximum:
                 raise ProductValidationError("Minimum price cannot exceed maximum price.")
 
+        if min_discount_percent is not None and not 0 <= min_discount_percent <= 100:
+            raise ProductValidationError("Discount filter must be between 0 and 100.")
+
         if page < 1:
             raise ProductValidationError("Page must be at least 1.")
         if page_size < 1 or page_size > MAX_PAGE_SIZE:
@@ -68,6 +73,7 @@ class CatalogQuery:
             min_price_minor_units=minimum,
             max_price_minor_units=maximum,
             currency=normalized_currency,
+            min_discount_percent=min_discount_percent,
             page=page,
             page_size=page_size,
         )

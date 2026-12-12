@@ -6,6 +6,27 @@ from decimal import Decimal, InvalidOperation
 
 from app.modules.catalog.domain.errors import ProductValidationError
 
+def discount_percent(price_minor_units: int, discount_minor_units: int | None) -> int:
+    if not discount_minor_units or discount_minor_units <= 0:
+        return 0
+    if discount_minor_units >= price_minor_units:
+        return 0
+    return int(round((price_minor_units - discount_minor_units) * 100 / price_minor_units))
+
+
+def parse_discount(
+    raw_price: str, currency: str, base_price: str, base_currency: str
+) -> Money:
+    """Validate a discount against the product's base price and currency."""
+    discount = Money.from_decimal_string(raw_price, currency)
+    base = Money.from_decimal_string(base_price, base_currency)
+    if discount.currency != base.currency:
+        raise ProductValidationError("Discount currency must match the product price.")
+    if discount.amount_minor_units >= base.amount_minor_units:
+        raise ProductValidationError("Discount must be lower than the product price.")
+    return discount
+
+
 ZERO_DECIMAL_CURRENCIES = frozenset(
     {"JPY", "KRW", "VND", "CLP", "ISK", "BIF", "DJF", "GNF", "KMF", "PYG", "RWF", "UGX", "XAF", "XOF", "XPF"}
 )

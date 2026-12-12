@@ -29,7 +29,7 @@ export const productApi = {
 export const catalogApi = {
   list(params: CatalogParams): Promise<CatalogList> {
     const query = new URLSearchParams()
-    const values: Record<string, string | number> = { ...params }
+    const values: Record<string, string | number | null> = { ...params }
     for (const [key, value] of Object.entries(values)) {
       if (value !== '' && value !== null && value !== undefined) {
         query.set(key, String(value))

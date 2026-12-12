@@ -9,6 +9,9 @@ from fastapi import Depends, Header
 from app.core.config import Settings, load_settings
 from app.infrastructure.database import create_session_factory
 from app.modules.admin.domain.errors import AdminForbiddenError
+from app.modules.ai.infrastructure.gemini_provider import GeminiProvider
+from app.modules.ai.infrastructure.local_provider import LocalAiProvider
+from app.modules.ai.ports.ai_provider import AiTextProvider
 from app.modules.admin.domain.roles import ADMIN_ROLE
 from app.modules.admin.infrastructure.sqlalchemy_audit_log_repository import (
     SqlAlchemyAuditLogRepository,
@@ -144,6 +147,19 @@ def get_current_user(
     if user is None or not user.is_active:
         raise InvalidTokenError("Access token is invalid or expired.")
     return user
+
+
+def get_ai_provider(
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> AiTextProvider:
+    rates = {
+        "EUR": settings.toman_rate_eur,
+        "USD": settings.toman_rate_usd,
+        "JPY": settings.toman_rate_jpy,
+    }
+    if settings.gemini_api_key:
+        return GeminiProvider(settings, rates)
+    return LocalAiProvider(rates)
 
 
 def require_admin(

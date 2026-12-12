@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 
+import ProductDetailSkeleton from '../../../components/ui/ProductDetailSkeleton.vue'
 import { mapAuthError } from '../../../core/errors'
+import { clearProductJsonLd, setProductJsonLd, setSeo } from '../../../core/seo'
 import { catalogApi } from '../api'
 import type { CatalogProduct } from '../types'
 
@@ -11,9 +13,13 @@ const product = ref<CatalogProduct | null>(null)
 const error = ref<string | null>(null)
 const loading = ref(true)
 
+onUnmounted(clearProductJsonLd)
+
 onMounted(async () => {
   try {
     product.value = await catalogApi.get(props.id)
+    setSeo(product.value.title, product.value.description || product.value.title)
+    setProductJsonLd(product.value)
   } catch (cause) {
     error.value = mapAuthError(cause)
   } finally {
@@ -25,7 +31,7 @@ onMounted(async () => {
 <template>
   <main>
     <p v-if="error" data-test="error" role="alert">{{ error }}</p>
-    <p v-else-if="loading">Loading product…</p>
+    <ProductDetailSkeleton v-else-if="loading" />
     <article v-else-if="product">
       <h1>{{ product.title }}</h1>
       <p>{{ product.description }}</p>

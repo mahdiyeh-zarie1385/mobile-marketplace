@@ -3,7 +3,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class RegisterRequest(BaseModel):
@@ -76,6 +76,8 @@ class ProductCreateRequest(BaseModel):
     stock_quantity: int
     category: str
     images: list[str] = []
+    discount_price: str | None = None
+    discount_currency: str | None = None
 
 
 class ProductResponse(BaseModel):
@@ -86,6 +88,9 @@ class ProductResponse(BaseModel):
     price: str
     price_minor_units: int
     currency: str
+    discount_price: str | None = None
+    discount_currency: str | None = None
+    discount_percent: int = 0
     stock_quantity: int
     category: str
     images: list[str]
@@ -107,6 +112,9 @@ class CatalogProductResponse(BaseModel):
     description: str
     price: str
     currency: str
+    discount_price: str | None = None
+    discount_currency: str | None = None
+    discount_percent: int = 0
     stock_quantity: int
     category: str
     images: list[str]
@@ -119,6 +127,32 @@ class CatalogProductListResponse(BaseModel):
     total: int
     page: int
     page_size: int
+
+
+class AiChatRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=500)
+
+    @field_validator("question")
+    @classmethod
+    def non_blank(cls, value: str) -> str:
+        stripped = value.strip()
+        if not stripped:
+            raise ValueError("Question cannot be blank.")
+        return stripped
+
+
+class AiChatResponse(BaseModel):
+    answer: str
+    ai_mode: str
+
+
+class AiDescriptionRequest(BaseModel):
+    title: str = Field(min_length=2, max_length=200)
+
+
+class AiDescriptionResponse(BaseModel):
+    description: str
+    ai_mode: str
 
 
 class AdminUserResponse(BaseModel):

@@ -69,6 +69,7 @@ For every new feature:
 | F-026 | SRS dashboard alignment (role stats, panels, preview states) | P2 | Done | F-003, F-004, F-010 | `docs/features/F-026-srs-analysis/SPEC.md` | `docs/features/F-026-srs-analysis/PLAN.md` |
 | F-027 | Detailed SRS user journeys (Buyer, Seller, Admin) | P3 | Done | F-026 | `docs/features/F-027-user-journeys/SPEC.md` | `docs/features/F-027-user-journeys/PLAN.md` |
 | F-028 | Playwright E2E tests for the three documented journeys | P2 | Done | F-027 | `docs/features/F-028-playwright-e2e/SPEC.md` | `docs/features/F-028-playwright-e2e/PLAN.md` |
+| F-029 | Advanced marketplace upgrade (UI/UX, catalog, AI, hardening) | P1 | Done | F-027, F-028 | `docs/features/F-029-advanced-marketplace/SPEC.md` | `docs/features/F-029-advanced-marketplace/PLAN.md` |
 
 ## Current sprint
 
@@ -105,3 +106,12 @@ No sprint has been committed yet. Select work only from tasks whose status is `R
 | 2026-12-03 | F-026 completed: role-by-role SRS inventory + 5 improvements documented; buyer/seller dashboards gained SRS stat cards and quick actions, admin gained FR-ADM-011 metrics and approval/audit attention panel. Preview badges mark mock values. 61 frontend tests pass, build clean. |
 | 2026-12-03 | F-027 completed: detailed step-by-step Buyer, Seller, and Admin journeys saved to `docs/features/F-027-user-journeys/USER_JOURNEYS.md`, with happy/alternative/failure paths, UI routes, SRS FR traceability, and implemented-vs-planned status labels. Documentation-only; all tests remain green. |
 | 2026-12-03 | F-028 completed: AGENTS.md now mandates Playwright E2E tests for new journeys; added `frontend/playwright.config.ts`, `frontend/e2e/{buyer,seller,admin}.spec.ts`, `test:e2e` scripts and dependencies. Config uses system Microsoft Edge (`channel: 'msedge'`) and `testIdAttribute: 'data-test'`. All 3 E2E specs passed against local services; backend 153 + frontend 61 tests pass; build clean. |
+| 2026-12-11 | Merged requested CSS utilities into existing RTL theme: JetBrains Mono for numeric classes, `.font-mono-num`, `.tabular-nums`, shimmer keyframes, `.skeleton-shimmer`, dark variant, reduced-motion guard. No Tailwind dependency added. 61 frontend tests and build pass. |
+| 2026-12-11 | F-029 approved for phase-by-phase delivery; ADR-0007 accepted for server-side Gemini integration; Phase 2 will add real product discount fields via migration. |
+| 2026-12-11 | F-029 Phase 1 done: skeleton cards in catalog/seller dashboard, persisted dark mode with navbar toggle, hover/transition polish, 360px-responsive nav. 65 frontend tests pass, build clean. |
+| 2026-12-11 | F-029 Phase 2 done: toast system wired to product actions; real discount_price/discount_currency fields (migration 0005) with API/filter support; debounced catalog search, discount filter, load-more pagination and discount badges. Backend 155 + frontend 69 tests pass; build clean. |
+| 2026-12-11 | Converted the provided React skeleton designs into Vue SFCs (`ProductCardSkeleton.vue`, `ProductDetailSkeleton.vue`), wired into catalog/detail loading states, with matching CSS and working `skeleton-shimmer` in light/dark mode. |
+| 2026-12-11 | Fixed catalog test debounce-timer leak: catalog wrappers are now unmounted after each test so `onUnmounted` clears the timer; removed fake-timer workaround. 70 frontend tests pass, build clean. |
+| 2026-12-11 | Recorded exact Buyer AI assistant system-instruction logic in F-029 SPEC and ADR-0007: real catalog only, exact Tomans prices, discount percentages, honest out-of-stock reporting. Toman conversion source (D-4) pending decision before Phase 3. |
+| 2026-12-12 | F-029 Phase 3 done: server-side Gemini adapter with local fallback, Toman env rates, tested system instruction (real catalog/exact Toman/discount/out-of-stock), `/api/v1/ai/chat` + `/description`, seller description button, global buyer assistant widget. Backend 163 + frontend 72 tests pass; build clean. |
+| 2026-12-12 | F-029 Phase 4 done / feature complete: security review (role/ownership checks, rate limits, no key leakage, audit), router metadata + Product JSON-LD with honest availability. Backend 164 + frontend 76 tests pass; build clean. |

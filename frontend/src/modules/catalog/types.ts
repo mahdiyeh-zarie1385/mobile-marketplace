@@ -6,6 +6,9 @@ export interface Product {
   price: string
   price_minor_units: number
   currency: string
+  discount_price: string | null
+  discount_currency: string | null
+  discount_percent: number
   stock_quantity: number
   category: string
   images: string[]
@@ -22,6 +25,8 @@ export interface ProductPayload {
   stock_quantity: number
   category: string
   images: string[]
+  discount_price?: string
+  discount_currency?: string
 }
 
 export interface ProductList {
@@ -37,6 +42,9 @@ export interface CatalogProduct {
   description: string
   price: string
   currency: string
+  discount_price: string | null
+  discount_currency: string | null
+  discount_percent: number
   stock_quantity: number
   category: string
   images: string[]
@@ -50,6 +58,7 @@ export interface CatalogParams {
   min_price: string
   max_price: string
   currency: string
+  min_discount_percent: number | null
   page: number
   page_size: number
 }

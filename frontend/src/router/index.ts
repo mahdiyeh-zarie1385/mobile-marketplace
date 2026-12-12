@@ -1,5 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 
+import { setSeo } from '../core/seo'
+
 import AdminDashboardPage from '../modules/admin/pages/AdminDashboardPage.vue'
 import { hasAdminRole } from '../modules/admin/guard'
 import LoginPage from '../modules/auth/pages/LoginPage.vue'
@@ -39,12 +41,24 @@ export const router = createRouter({
       component: SellerDashboardPage,
       meta: { requiresAuth: true, requiresSeller: true },
     },
-    { path: '/products', name: 'product-catalog', component: ProductCatalogPage },
+    {
+      path: '/products',
+      name: 'product-catalog',
+      component: ProductCatalogPage,
+      meta: {
+        seoTitle: 'کاتالوگ محصولات',
+        seoDescription: 'جستجو و مقایسه لوازم جانبی موبایل از فروشندگان معتبر.',
+      },
+    },
     {
       path: '/products/:id',
       name: 'product-detail',
       component: ProductDetailPage,
       props: true,
+      meta: {
+        seoTitle: 'جزئیات محصول',
+        seoDescription: 'مشاهده جزئیات، قیمت و موجودی محصول.',
+      },
     },
     {
       path: '/profile',
@@ -99,4 +113,13 @@ router.beforeEach((to) => {
     return { name: 'dashboard' }
   }
   return true
+})
+
+// Vue equivalent of Next.js Metadata: route-level title + description.
+router.afterEach((to) => {
+  setSeo(
+    (to.meta.seoTitle as string | undefined) ?? 'مارکتپلیس لوازم جانبی موبایل',
+    (to.meta.seoDescription as string | undefined) ??
+      'فروشگاه آنلاین لوازم جانبی موبایل؛ قاب، شارژر، کابل و هدفون.',
+  )
 })
