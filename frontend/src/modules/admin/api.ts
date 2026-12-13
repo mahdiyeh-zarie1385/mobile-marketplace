@@ -19,4 +19,7 @@ export const adminApi = {
       reason,
     })
   },
+  removeProduct(id: string): Promise<void> {
+    return apiClient.delete<void>(`/admin/products/${encodeURIComponent(id)}`)
+  },
 }

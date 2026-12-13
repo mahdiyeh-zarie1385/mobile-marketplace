@@ -8,6 +8,7 @@ vi.mock('../../src/modules/admin/api', () => ({
     listProducts: vi.fn(),
     approveSeller: vi.fn(),
     rejectSeller: vi.fn(),
+    removeProduct: vi.fn(),
   },
 }))
 
@@ -99,6 +100,20 @@ describe('AdminDashboardPage', () => {
     await flushPromises()
 
     expect(mockedApi.rejectSeller).toHaveBeenCalledWith(seller.id, 'ناقص')
+  })
+
+  it('lets the admin remove an inappropriate product', async () => {
+    mockedApi.removeProduct.mockResolvedValue(undefined as never)
+    const wrapper = mount(AdminDashboardPage)
+    await flushPromises()
+
+    await wrapper.get('[data-test="tab-products"]').trigger('click')
+    await flushPromises()
+
+    await wrapper.get('[data-test="remove-product"]').trigger('click')
+    await flushPromises()
+
+    expect(mockedApi.removeProduct).toHaveBeenCalledWith(product.id)
   })
 
   it('shows the orders placeholder', async () => {

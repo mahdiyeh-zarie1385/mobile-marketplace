@@ -3,7 +3,7 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Response
 
 from app.api.dependencies import (
     get_audit_log_repository,
@@ -21,6 +21,7 @@ from app.api.v1.schemas import (
     AdminUserListResponse,
     AdminUserResponse,
 )
+from app.modules.admin.application.admin_remove_product import AdminRemoveProduct
 from app.modules.admin.application.list_admin_records import (
     ListProducts,
     ListSellers,
@@ -109,3 +110,15 @@ def reject_seller(
         admin.id, seller_id, REJECTED_STATUS, payload.reason
     )
     return AdminSellerResponse(**profile.own_view())
+
+
+@router.delete("/products/{product_id}", status_code=204)
+def remove_product(
+    product_id: UUID,
+    admin: Annotated[User, Depends(require_admin)],
+    repository: Annotated[ProductRepository, Depends(get_product_repository)],
+    audit: Annotated[AuditLogRepository, Depends(get_audit_log_repository)],
+    reason: str = Query(default="Administrative moderation", max_length=500),
+) -> Response:
+    AdminRemoveProduct(repository, audit).execute(admin.id, product_id, reason)
+    return Response(status_code=204)

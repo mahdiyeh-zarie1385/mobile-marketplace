@@ -226,6 +226,11 @@ Create the first administrator from an already-registered email:
 cd backend
 $env:ADMIN_EMAIL = "admin@example.com"
 python -m scripts.seed_admin
+
+# Designated Super Admin (password is never stored in source control)
+$env:SUPER_ADMIN_PASSWORD = "your-strong-password"
+python -m scripts.seed_super_admin
+# Creates/promotes zariemahdiyeh@gmail.com with buyer + admin roles.
 ```
 
 ---
@@ -251,8 +256,8 @@ npm run test:e2e
 
 Latest verified results:
 
-- Backend: **179 passed**
-- Frontend: **76 passed** across 19 files
+- Backend: **184 passed**
+- Frontend: **78 passed** across 19 files
 - Playwright: **3 journey specs** (buyer, seller, admin)
 - Build: clean
 
@@ -274,4 +279,4 @@ Latest verified results:
 2. **Commerce correctness** — exact money arithmetic, snapshots, soft deletion, stock constraints, audit records.
 3. **Advanced UX** — Persian RTL interface, dark mode, skeletons, toasts, responsive grids, AI assistance.
 4. **AI with safety** — server-side key isolation, catalog-grounded prompt rules, deterministic fallback, Toman price policy.
-5. **Engineering discipline** — SPEC/PLAN/ADR gates, TDD evidence at every layer, 255 automated tests (179 backend + 76 frontend) plus 3 E2E journeys, documented migrations and rollback notes.
+5. **Engineering discipline** — SPEC/PLAN/ADR gates, TDD evidence at every layer, 262 automated tests (184 backend + 78 frontend) plus 3 E2E journeys, documented migrations and rollback notes.

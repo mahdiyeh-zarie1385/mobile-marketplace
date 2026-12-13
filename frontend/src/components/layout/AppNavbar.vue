@@ -1,12 +1,15 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useRouter } from 'vue-router'
 
+import { hasAdminRole } from '../../modules/admin/guard'
 import { useAuthStore } from '../../stores/auth'
 import { useThemeStore } from '../../stores/theme'
 
 const store = useAuthStore()
 const theme = useThemeStore()
 const router = useRouter()
+const isAdmin = computed(() => hasAdminRole(store.user?.roles ?? []))
 
 async function logout(): Promise<void> {
   store.logout()
@@ -29,6 +32,9 @@ async function logout(): Promise<void> {
 
     <nav class="nav-links" aria-label="منوی اصلی">
       <RouterLink to="/products">فروشگاه</RouterLink>
+      <RouterLink v-if="isAdmin" to="/admin" data-test="admin-link">
+        پنل مدیریت
+      </RouterLink>
       <button
         type="button"
         class="nav-theme"

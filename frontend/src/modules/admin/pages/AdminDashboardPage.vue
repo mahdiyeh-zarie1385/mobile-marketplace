@@ -184,6 +184,17 @@ async function reject(id: string): Promise<void> {
   }
 }
 
+async function removeProduct(id: string): Promise<void> {
+  error.value = null
+  try {
+    await adminApi.removeProduct(id)
+    products.value = products.value.filter((product) => product.id !== id)
+    stats.totalProducts = Math.max(0, stats.totalProducts - 1)
+  } catch {
+    error.value = 'حذف محصول ناموفق بود.'
+  }
+}
+
 onMounted(refresh)
 </script>
 
@@ -317,7 +328,7 @@ onMounted(refresh)
                   <th>فروشگاه</th><th>نام</th><th>وضعیت</th><th>عملیات</th>
                 </tr>
                 <tr v-else>
-                  <th>محصول</th><th>قیمت</th><th>موجودی</th><th>وضعیت</th>
+                  <th>محصول</th><th>قیمت</th><th>موجودی</th><th>وضعیت</th><th>عملیات</th>
                 </tr>
               </thead>
               <tbody>
@@ -359,6 +370,16 @@ onMounted(refresh)
                     <td>{{ (row as AdminProduct).price }} {{ (row as AdminProduct).currency }}</td>
                     <td>{{ (row as AdminProduct).stock_quantity }}</td>
                     <td><span class="badge">{{ (row as AdminProduct).status }}</span></td>
+                    <td class="admin-row-actions">
+                      <button
+                        type="button"
+                        class="reject"
+                        data-test="remove-product"
+                        @click="removeProduct(row.id)"
+                      >
+                        حذف
+                      </button>
+                    </td>
                   </tr>
                 </template>
               </tbody>

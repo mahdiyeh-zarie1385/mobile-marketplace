@@ -38,6 +38,25 @@ describe('AppNavbar', () => {
     expect(document.documentElement.classList.contains('dark')).toBe(true)
   })
 
+  it('shows the admin menu only to admins', () => {
+    const store = useAuthStore()
+    store.token = 'jwt-token'
+    store.user = {
+      id: '1',
+      email: 'buyer@example.com',
+      roles: ['buyer'],
+      email_verified: false,
+      status: 'active',
+      created_at: new Date().toISOString(),
+    }
+
+    expect(mount(AppNavbar).find('[data-test="admin-link"]').exists()).toBe(false)
+
+    store.user.roles = ['buyer', 'admin']
+    const adminNav = mount(AppNavbar)
+    expect(adminNav.get('[data-test="admin-link"]').attributes('to')).toBe('/admin')
+  })
+
   it('shows the user name and a logout button when logged in', async () => {
     const store = useAuthStore()
     store.token = 'jwt-token'
