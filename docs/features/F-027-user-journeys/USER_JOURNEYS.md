@@ -53,6 +53,26 @@
 | 15 | Buyer opens order history/detail. | Only own orders; status and immutable snapshots visible. | `/dashboard` → orders link / order detail | FR-BUY-013/014, BR-002 | 🔜 F-011 + F-024 |
 | 16 | Buyer cancels or requests a return within policy. | Backend validates eligibility, records transition + reason, restores stock if applicable, notifies. | Order detail actions | FR-BUY-015/016 | 🔜 F-013 |
 
+```mermaid
+flowchart TD
+    A["ثبت نام / ورود"] --> B["داشبورد خریدار"]
+    B --> C["کاتالوگ عمومی /products"]
+    C --> D["جستجو و فیلترها"]
+    D --> E["جزئیات محصول /products/:id"]
+    E --> F["مقایسه محصولات - F-008"]
+    E --> G["افزودن به سبد خرید - F-009"]
+    G --> H["بررسی جمع، هزینه و ارز"]
+    H --> I["تسویه و ایجاد سفارش - F-024"]
+    I --> J["تایید ایمیل و پیگیری سفارش - F-011 / F-014"]
+    J --> K["لغو یا مرجوعی - F-013"]
+    I -->|"کمبود موجودی یا تغییر قیمت"| L["پاسخ ۴۰۹ و بهروزرسانی اطلاعات"]
+
+    classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d;
+    classDef planned fill:#fff7ed,stroke:#f59e0b,color:#7c2d12;
+    class A,B,C,D,E done;
+    class F,G,H,I,J,K,L planned;
+```
+
 ### 1.1 Alternative paths
 - **Guest checkout enabled:** skip step 2; account claim after order (SRS §13.1 unresolved).
 - **Favorites/reviews enabled:** save product/seller or submit verified review after delivery (FR-BUY-019/020).
@@ -96,6 +116,27 @@
 | 11 | Seller cancels/refunds subject to policy. | Reason required, audit recorded, stock restored if applicable. | Order detail | FR-SEL-016 | 🔜 F-013 |
 | 12 | Seller reviews order and inventory summaries. | Dashboard stats + fulfillment panel provide the summary; richer analytics planned. | Seller dashboard | FR-SEL-017 | ✅ partial |
 
+```mermaid
+flowchart TD
+    A["ثبت نام و ورود"] --> B["ایجاد پروفایل فروشنده - وضعیت pending"]
+    B --> C{"تایید توسط ادمین؟"}
+    C -->|"خیر - rejected"| D["نمایش دلیل و ویرایش مجدد"]
+    D --> B
+    C -->|"بله - published"| E["داشبورد فروشنده"]
+    E --> F["افزودن محصول /seller/products/new"]
+    F --> G["ویرایش محصول و قیمت / موجودی"]
+    G --> H["پیش نمایش فروشگاه /sellers/:slug"]
+    H --> I["پایش موجودی کم"]
+    I --> J["مشاهده سفارشات ورودی - F-012 / F-024"]
+    J --> K["پیشبرد وضعیت سفارش - F-012"]
+    K --> L["لغو یا بازگشت وجه - F-013"]
+
+    classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d;
+    classDef planned fill:#fff7ed,stroke:#f59e0b,color:#7c2d12;
+    class A,B,C,D,E,F,G,H,I done;
+    class J,K,L planned;
+```
+
 ### 2.1 Alternative paths
 - Profile rejected → show reason and allow resubmission (SRS §4.2).
 - Duplicate slug/SKU or invalid listing → explain conflict and prevent save.
@@ -136,6 +177,31 @@
 | 10 | Admin exports filtered reports CSV. | Not yet implemented. | Export button (future) | FR-ADM-012 | 🔜 F-018 |
 | 11 | Admin attempts a privileged action beyond permission. | Denied server-side (403) and logged; UI does not decide authorization. | Error envelope | FR-ADM-001, NFR-SEC-001 | ✅ API / 🔜 UI polish |
 | 12 | Admin signs out. | Navbar logout clears token in memory and returns to `/login`. | Navbar logout | FR-IAM-003 | ✅ |
+
+```mermaid
+flowchart TD
+    A["ورود ادمین"] --> B["داشبورد /admin و شاخصهای عملیاتی"]
+    B --> C["پنل نیاز به اقدام - فروشندگان منتظر تایید"]
+    C --> D["تب فروشندگان"]
+    D --> E{"تصمیم درباره فروشنده"}
+    E -->|"تایید"| F["وضعیت published و ثبت AuditLog"]
+    E -->|"رد با دلیل"| G["وضعیت rejected و ثبت AuditLog"]
+    B --> H["تب کاربران - جستجو و صفحهبندی"]
+    B --> I["تب محصولات - نظارت بر لیستها"]
+    B --> J["تب سفارشات - F-024"]
+    B --> K["تنظیمات، انواع و گزارشها - F-015 / F-018"]
+    F --> L["خروج از حساب"]
+    G --> L
+    H --> L
+    I --> L
+    J --> L
+    K --> L
+
+    classDef done fill:#dcfce7,stroke:#16a34a,color:#14532d;
+    classDef planned fill:#fff7ed,stroke:#f59e0b,color:#7c2d12;
+    class A,B,C,D,E,F,G,H,I,L done;
+    class J,K planned;
+```
 
 ### 3.1 Alternative paths
 - Idempotent approve/reject: repeating the same state change creates no duplicate audit entry.
