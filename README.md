@@ -41,7 +41,7 @@ Domain           Entities, value objects, policies, money/inventory invariants
 Infrastructure   SQLAlchemy repositories, Gemini adapter, rate limiter, audit log
 ```
 
-Domain modules: `identity`, `sellers`, `catalog`, `admin`, `ai`, `notifications` (planned), `administration` (planned).
+Domain modules: `identity`, `sellers`, `catalog`, `orders`, `coupons`, `admin`, `ai`, `notifications` (planned), `administration` (planned).
 
 ### 2.2 Important design decisions (ADRs)
 
@@ -72,11 +72,13 @@ Domain modules: `identity`, `sellers`, `catalog`, `admin`, `ai`, `notifications`
 | Role-based dashboards | `/dashboard` | `/seller/dashboard` | `/admin` |
 | Public catalog, search, filters, pagination | ✅ | ✅ | ✅ |
 | Product comparison | Planned (F-008) | — | — |
-| Cart & checkout | Planned (F-009/F-024) | — | — |
+| Client-side cart & coupon apply | ✅ (F-032) | — | — |
+| Checkout & persisted orders | Planned (F-009/F-024) | — | — |
 | Seller profile creation/edit | — | ✅ | View |
 | Product CRUD + discount fields | — | ✅ | View all |
 | Seller approval / rejection | — | Pending state | ✅ |
 | User / seller / product admin tables | — | — | ✅ |
+| Coupon create / list / deactivate | — | — | ✅ (F-032) |
 | AI description generator | — | ✅ | — |
 | Buyer AI assistant | ✅ | ✅ | ✅ |
 
@@ -92,6 +94,7 @@ Domain modules: `identity`, `sellers`, `catalog`, `admin`, `ai`, `notifications`
 - **Public catalog (F-005):** search by title/description, category/price/currency/discount filters, pagination and load-more, published-seller-only visibility.
 - **Admin panel (F-010):** admin-only API + `/admin` route, user/seller/product tables, approve/reject seller with audit records, operational metrics.
 - **Dashboards (F-023/F-026):** role-aware post-login redirects; buyer, seller, and admin dashboards with SRS-aligned stats, quick actions, and attention panels.
+- **Coupons (F-032):** admin-created discount codes with percentage, expiry, and active status; buyers apply one code per cart via `POST /api/v1/cart/apply-coupon`; exact minor-unit math and audited create/deactivate. client-side cart page at `/cart`.
 
 ### 4.2 Advanced upgrade (F-029)
 
@@ -146,7 +149,8 @@ All endpoints are under `/api/v1` (OpenAPI at `/docs`).
 | Sellers | `POST /sellers/me`, `GET /sellers/me`, `PUT /sellers/me`, `GET /sellers/{slug}` |
 | Products (seller) | `POST /products`, `GET /sellers/me/products`, `GET /products/{id}`, `PUT /products/{id}`, `DELETE /products/{id}` |
 | Catalog (public) | `GET /catalog/products`, `GET /catalog/products/{id}` |
-| Admin | `GET /admin/users`, `/admin/sellers`, `/admin/products`, `POST /admin/sellers/{id}/approve`, `/reject` |
+| Admin | `GET /admin/users`, `/admin/sellers`, `/admin/products`, `POST /admin/sellers/{id}/approve`, `/reject`, `GET/POST /admin/coupons`, `POST /admin/coupons/{id}/deactivate` |
+| Cart | `POST /cart/apply-coupon` |
 | AI | `POST /ai/chat`, `POST /ai/description` |
 | Health | `GET /health` |
 
@@ -163,20 +167,20 @@ Money fields use decimal strings plus explicit currency codes; archived products
 ├── Task-List.md               # feature intake & delivery control
 ├── backend/
 │   ├── app/
-│   │   ├── api/v1/            # auth, sellers, products, catalog, admin, ai
+│   │   ├── api/v1/            # auth, sellers, products, catalog, cart, admin, ai
 │   │   ├── core/              # config, error envelope
 │   │   ├── infrastructure/    # SQLAlchemy models, database
-│   │   └── modules/           # identity, sellers, catalog, orders, admin, ai
-│   ├── migrations/versions/   # Alembic revisions 0001…0006
+│   │   └── modules/           # identity, sellers, catalog, orders, coupons, admin, ai
+│   ├── migrations/versions/   # Alembic revisions 0001…0007
 │   ├── scripts/seed_admin.py  # one-time admin bootstrap
 │   └── tests/                 # pytest unit / integration / contract
 ├── frontend/
 │   ├── src/
 │   │   ├── components/        # layout + ui (skeletons, toast, assistant)
 │   │   ├── core/              # errors, seo
-│   │   ├── modules/           # auth, catalog, sellers, dashboard, admin, ai
+│   │   ├── modules/           # auth, catalog, sellers, cart, dashboard, admin, ai
 │   │   ├── router/            # routes + guards + SEO metadata
-│   │   ├── stores/            # auth, theme, toast
+│   │   ├── stores/            # auth, theme, toast, cart
 │   │   └── styles/main.css    # RTL theme, dark mode, shimmer, animations
 │   ├── e2e/                   # Playwright buyer / seller / admin journeys
 │   ├── tests/                 # Vitest component tests
@@ -256,16 +260,16 @@ npm run test:e2e
 
 Latest verified results:
 
-- Backend: **184 passed**
-- Frontend: **78 passed** across 19 files
-- Playwright: **3 journey specs** (buyer, seller, admin)
+- Backend: **192 passed**
+- Frontend: **81 passed** across 20 files
+- Playwright: **4 journey specs** (buyer, seller, admin, coupons)
 - Build: clean
 
 ---
 
 ## 9. Known limitations / future work
 
-- Cart, comparison, checkout, orders, payments, shipping, and payouts are specified but not yet implemented (`F-008`, `F-009`, `F-024`+).
+- The cart is a client-side store (`localStorage`) with coupon apply (`F-032`); a persisted backend cart, comparison, checkout, orders, payments, shipping, and payouts remain planned (`F-008`, `F-009`, `F-024`+).
 - PostgreSQL concurrency/oversell verification is still required before production; local verification uses SQLite and Alembic migrations.
 - Seller approval is implemented; broader moderation, settings, announcements, and CSV export remain planned.
 - AI responses are bounded and rate-limited, but production cost monitoring and prompt-abuse tuning are still recommended.
@@ -279,4 +283,4 @@ Latest verified results:
 2. **Commerce correctness** — exact money arithmetic, snapshots, soft deletion, stock constraints, audit records.
 3. **Advanced UX** — Persian RTL interface, dark mode, skeletons, toasts, responsive grids, AI assistance.
 4. **AI with safety** — server-side key isolation, catalog-grounded prompt rules, deterministic fallback, Toman price policy.
-5. **Engineering discipline** — SPEC/PLAN/ADR gates, TDD evidence at every layer, 262 automated tests (184 backend + 78 frontend) plus 3 E2E journeys, documented migrations and rollback notes.
+5. **Engineering discipline** — SPEC/PLAN/ADR gates, TDD evidence at every layer, 273 automated tests (192 backend + 81 frontend) plus 4 E2E journeys, documented migrations and rollback notes.

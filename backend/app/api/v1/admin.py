@@ -7,12 +7,16 @@ from fastapi import APIRouter, Depends, Query, Response
 
 from app.api.dependencies import (
     get_audit_log_repository,
+    get_coupon_repository,
     get_product_repository,
     get_seller_profile_store,
     get_user_repository,
     require_admin,
 )
 from app.api.v1.schemas import (
+    AdminCouponCreateRequest,
+    AdminCouponListResponse,
+    AdminCouponResponse,
     AdminProductListResponse,
     AdminProductResponse,
     AdminRejectRequest,
@@ -22,6 +26,12 @@ from app.api.v1.schemas import (
     AdminUserResponse,
 )
 from app.modules.admin.application.admin_remove_product import AdminRemoveProduct
+from app.modules.coupons.application.manage_coupons import (
+    CreateCoupon,
+    DeactivateCoupon,
+    ListCoupons,
+)
+from app.modules.coupons.ports.coupon_repository import CouponRepository
 from app.modules.admin.application.list_admin_records import (
     ListProducts,
     ListSellers,
@@ -122,3 +132,39 @@ def remove_product(
 ) -> Response:
     AdminRemoveProduct(repository, audit).execute(admin.id, product_id, reason)
     return Response(status_code=204)
+
+
+@router.get("/coupons", response_model=AdminCouponListResponse)
+def list_coupons(
+    admin: Annotated[User, Depends(require_admin)],
+    repository: Annotated[CouponRepository, Depends(get_coupon_repository)],
+) -> AdminCouponListResponse:
+    result = ListCoupons(repository).execute()
+    return AdminCouponListResponse(
+        items=[AdminCouponResponse(**coupon.api_view()) for coupon in result.items],
+        total=result.total,
+    )
+
+
+@router.post("/coupons", response_model=AdminCouponResponse, status_code=201)
+def create_coupon(
+    payload: AdminCouponCreateRequest,
+    admin: Annotated[User, Depends(require_admin)],
+    repository: Annotated[CouponRepository, Depends(get_coupon_repository)],
+    audit: Annotated[AuditLogRepository, Depends(get_audit_log_repository)],
+) -> AdminCouponResponse:
+    coupon = CreateCoupon(repository, audit).execute(
+        admin.id, payload.code, payload.discount_percentage, payload.expiry_date
+    )
+    return AdminCouponResponse(**coupon.api_view())
+
+
+@router.post("/coupons/{coupon_id}/deactivate", response_model=AdminCouponResponse)
+def deactivate_coupon(
+    coupon_id: UUID,
+    admin: Annotated[User, Depends(require_admin)],
+    repository: Annotated[CouponRepository, Depends(get_coupon_repository)],
+    audit: Annotated[AuditLogRepository, Depends(get_audit_log_repository)],
+) -> AdminCouponResponse:
+    coupon = DeactivateCoupon(repository, audit).execute(admin.id, coupon_id)
+    return AdminCouponResponse(**coupon.api_view())

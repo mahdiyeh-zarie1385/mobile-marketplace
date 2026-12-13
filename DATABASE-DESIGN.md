@@ -191,3 +191,29 @@ To enforce full authentication and server-side RBAC in a relational database (or
 2. **`orders.buyerUserId` (New FK):** Link orders to authenticated buyer accounts (`users.id`) so buyers can only view their own order history while Admins see all orders.
 3. **Normalized `order_items` Table:** Extract `Order.items[]` into a dedicated table with `id (PK)`, `orderId (FK → orders.id ON DELETE CASCADE)`, and `productId (FK → products.id ON DELETE SET NULL)`.
 4. **Indexes for Query Performance:** Add indexes on `products(status, discountPercent)`, `products(sellerId, status)`, `products(category)`, and `orders(status, createdAt)`.
+
+---
+
+## 6. Coupons Table (F-032)
+
+Implemented in the FastAPI/SQLAlchemy backend via Alembic revision `0007_create_coupons`.
+
+| Column / Field | Type | Key / Constraint | Description |
+| :--- | :--- | :--- | :--- |
+| `id` | `string (UUID)` | **PK** | Coupon identifier. |
+| `code` | `string` | **UK**, indexed | Normalized (trim + uppercase), 3–32 chars of A–Z, 0–9 or `-`. |
+| `discount_percentage` | `integer` | CHECK 1–100 | Percentage discount applied once per cart. |
+| `is_active` | `boolean` | — | Admin can deactivate without deleting history. |
+| `expiry_date` | `date` | — | ISO date; codes are rejected on/after expiry. |
+| `created_at` | `datetime` (UTC) | — | Creation timestamp. |
+| `updated_at` | `datetime` (UTC) | — | Last change timestamp. |
+
+**Relationships and rules**
+
+- Coupons are marketplace-wide and are not tied to a seller or product.
+- Only users with the `admin` role may create, list, or deactivate coupons (`/api/v1/admin/coupons*`).
+- Buyers apply a coupon through `POST /api/v1/cart/apply-coupon`; the cart itself stays client-side (`localStorage`) and does not reserve inventory.
+- Discount is computed with exact integer minor units and rounded half-up; one coupon per cart, no stacking.
+- Coupon creation and deactivation are written to `audit_logs` with actor, action, target, and reason.
+
+**Buyer E2E note:** the shopping cart is a client-side store in the Vue 3 frontend; persisted carts and checkout remain separate future work (F-009/F-024 in the FastAPI project).

@@ -10,6 +10,9 @@ const MESSAGES: Record<string, string> = {
   PRODUCT_FORBIDDEN: 'Only sellers can manage products.',
   PRODUCT_NOT_FOUND: 'Product not found.',
   PRODUCT_ERROR: 'Unable to save the product.',
+  COUPON_NOT_FOUND: 'کد کوپن یافت نشد.',
+  COUPON_INVALID: 'کد کوپن نامعتبر یا منقضی است.',
+  COUPON_ERROR: 'اعمال کوپن ناموفق بود.',
 }
 
 interface ApiFailure {
@@ -27,6 +30,9 @@ const PERSIAN_MESSAGES: Record<string, string> = {
   AUTH_INVALID_TOKEN: 'جلسه شما منقضی شده است. لطفاً دوباره وارد شوید.',
   AUTH_RATE_LIMITED: 'تلاش‌های زیادی انجام شد. لطفاً کمی بعد دوباره تلاش کنید.',
   VALIDATION_ERROR: 'لطفاً ورودی‌های خود را بررسی کنید.',
+  COUPON_NOT_FOUND: 'کد کوپن یافت نشد.',
+  COUPON_INVALID: 'کد کوپن نامعتبر یا منقضی است.',
+  COUPON_ERROR: 'اعمال کوپن ناموفق بود.',
 }
 
 // Used only by the Persian auth pages so other modules keep their existing messages.

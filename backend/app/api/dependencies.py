@@ -18,6 +18,10 @@ from app.modules.admin.infrastructure.sqlalchemy_audit_log_repository import (
 )
 from app.modules.admin.ports.audit_log_repository import AuditLogRepository
 from app.modules.catalog.domain.errors import ProductForbiddenError
+from app.modules.coupons.infrastructure.sqlalchemy_coupon_repository import (
+    SqlAlchemyCouponRepository,
+)
+from app.modules.coupons.ports.coupon_repository import CouponRepository
 from app.modules.catalog.infrastructure.sqlalchemy_product_repository import (
     SqlAlchemyProductRepository,
 )
@@ -147,6 +151,14 @@ def get_current_user(
     if user is None or not user.is_active:
         raise InvalidTokenError("Access token is invalid or expired.")
     return user
+
+
+def get_coupon_repository(
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> Iterator[CouponRepository]:
+    factory = create_session_factory(settings)
+    with factory() as session:
+        yield SqlAlchemyCouponRepository(session)
 
 
 def get_ai_provider(

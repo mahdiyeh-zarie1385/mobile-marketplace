@@ -1,5 +1,11 @@
 import { apiClient } from '../../services/api/client'
-import type { AdminPage, AdminProduct, AdminSeller, AdminUser } from './types'
+import type {
+  AdminCoupon,
+  AdminPage,
+  AdminProduct,
+  AdminSeller,
+  AdminUser,
+} from './types'
 
 export const adminApi = {
   listUsers(): Promise<AdminPage<AdminUser>> {
@@ -21,5 +27,21 @@ export const adminApi = {
   },
   removeProduct(id: string): Promise<void> {
     return apiClient.delete<void>(`/admin/products/${encodeURIComponent(id)}`)
+  },
+  listCoupons(): Promise<AdminPage<AdminCoupon>> {
+    return apiClient.get<AdminPage<AdminCoupon>>('/admin/coupons')
+  },
+  createCoupon(payload: {
+    code: string
+    discount_percentage: number
+    expiry_date: string
+  }): Promise<AdminCoupon> {
+    return apiClient.post<AdminCoupon>('/admin/coupons', payload)
+  },
+  deactivateCoupon(id: string): Promise<AdminCoupon> {
+    return apiClient.post<AdminCoupon>(
+      `/admin/coupons/${encodeURIComponent(id)}/deactivate`,
+      {},
+    )
   },
 }

@@ -1,3 +1,12 @@
+export interface AdminCoupon {
+  id: string
+  code: string
+  discount_percentage: number
+  is_active: boolean
+  expiry_date: string
+  created_at: string
+}
+
 export interface AdminUser {
   id: string
   email: string

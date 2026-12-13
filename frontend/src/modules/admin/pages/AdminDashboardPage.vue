@@ -2,9 +2,9 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 
 import { adminApi } from '../api'
-import type { AdminProduct, AdminSeller, AdminUser } from '../types'
+import type { AdminCoupon, AdminProduct, AdminSeller, AdminUser } from '../types'
 
-type Tab = 'overview' | 'users' | 'sellers' | 'products' | 'orders'
+type Tab = 'overview' | 'users' | 'sellers' | 'products' | 'coupons' | 'orders'
 type Row = AdminUser | AdminSeller | AdminProduct
 
 const PAGE_SIZE = 5
@@ -13,6 +13,10 @@ const activeTab = ref<Tab>('users')
 const users = ref<AdminUser[]>([])
 const sellers = ref<AdminSeller[]>([])
 const products = ref<AdminProduct[]>([])
+const coupons = ref<AdminCoupon[]>([])
+const couponCode = ref('')
+const couponPercentage = ref('10')
+const couponExpiry = ref('')
 const rejectReason = ref('')
 const searchQuery = ref('')
 const currentPage = ref(1)
@@ -54,6 +58,11 @@ const navigation: Array<{ id: Tab; label: string; icon: string }> = [
     id: 'products',
     label: 'محصولات',
     icon: 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10',
+  },
+  {
+    id: 'coupons',
+    label: 'کوپنها',
+    icon: 'M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0zM12 8v8m-4-4h8',
   },
   {
     id: 'orders',
@@ -116,6 +125,11 @@ async function loadProducts(): Promise<void> {
   stats.totalProducts = result.total
 }
 
+async function loadCoupons(): Promise<void> {
+  const result = await adminApi.listCoupons()
+  coupons.value = result.items
+}
+
 async function load(): Promise<void> {
   loading.value = true
   error.value = null
@@ -123,6 +137,7 @@ async function load(): Promise<void> {
     if (activeTab.value === 'users') await loadUsers()
     if (activeTab.value === 'sellers') await loadSellers()
     if (activeTab.value === 'products') await loadProducts()
+    if (activeTab.value === 'coupons') await loadCoupons()
   } catch {
     error.value = 'اطلاعات مدیریتی در دسترس نیست.'
   } finally {
@@ -192,6 +207,35 @@ async function removeProduct(id: string): Promise<void> {
     stats.totalProducts = Math.max(0, stats.totalProducts - 1)
   } catch {
     error.value = 'حذف محصول ناموفق بود.'
+  }
+}
+
+async function createCoupon(): Promise<void> {
+  error.value = null
+  try {
+    const created = await adminApi.createCoupon({
+      code: couponCode.value.trim(),
+      discount_percentage: Number(couponPercentage.value),
+      expiry_date: couponExpiry.value,
+    })
+    coupons.value.unshift(created)
+    couponCode.value = ''
+    couponPercentage.value = '10'
+    couponExpiry.value = ''
+  } catch {
+    error.value = 'ایجاد کوپن ناموفق بود.'
+  }
+}
+
+async function deactivateCoupon(id: string): Promise<void> {
+  error.value = null
+  try {
+    const updated = await adminApi.deactivateCoupon(id)
+    coupons.value = coupons.value.map((coupon) =>
+      coupon.id === id ? updated : coupon,
+    )
+  } catch {
+    error.value = 'غیرفعال کردن کوپن ناموفق بود.'
   }
 }
 
@@ -300,7 +344,11 @@ onMounted(refresh)
         </aside>
       </section>
 
-      <template v-else-if="activeTab !== 'orders'">
+      <template
+        v-else-if="
+          activeTab === 'users' || activeTab === 'sellers' || activeTab === 'products'
+        "
+      >
         <section class="admin-panel">
           <div class="admin-toolbar">
             <div>
@@ -418,7 +466,60 @@ onMounted(refresh)
         </section>
       </template>
 
-      <section v-else class="admin-panel" data-test="orders-panel">
+      <section v-else-if="activeTab === 'coupons'" class="admin-panel" data-test="coupons-panel">
+        <h2>کدهای تخفیف</h2>
+        <div class="admin-toolbar coupon-create">
+          <input v-model="couponCode" data-test="coupon-code" placeholder="کد کوپن" aria-label="کد کوپن" />
+          <input
+            v-model="couponPercentage"
+            data-test="coupon-percentage"
+            type="number"
+            min="1"
+            max="100"
+            aria-label="درصد تخفیف"
+          />
+          <input
+            v-model="couponExpiry"
+            data-test="coupon-expiry"
+            type="date"
+            aria-label="تاریخ انقضا"
+          />
+          <button type="button" data-test="create-coupon" @click="createCoupon">
+            ایجاد کوپن
+          </button>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead>
+              <tr><th>کد</th><th>تخفیف</th><th>انقضا</th><th>وضعیت</th><th>عملیات</th></tr>
+            </thead>
+            <tbody>
+              <tr v-for="coupon in coupons" :key="coupon.id" data-test="coupon-row">
+                <td><strong>{{ coupon.code }}</strong></td>
+                <td>{{ coupon.discount_percentage }}٪</td>
+                <td>{{ coupon.expiry_date }}</td>
+                <td>
+                  <span class="badge">{{ coupon.is_active ? 'فعال' : 'غیرفعال' }}</span>
+                </td>
+                <td class="admin-row-actions">
+                  <button
+                    v-if="coupon.is_active"
+                    type="button"
+                    class="reject"
+                    data-test="deactivate-coupon"
+                    @click="deactivateCoupon(coupon.id)"
+                  >
+                    غیرفعال
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <p v-if="coupons.length === 0" class="admin-empty">کوپنی یافت نشد.</p>
+        </div>
+      </section>
+
+      <section v-else-if="activeTab === 'orders'" class="admin-panel" data-test="orders-panel">
         <h2>سفارشات</h2>
         <p data-test="orders-placeholder" class="admin-empty">
           مدیریت سفارشات به زودی در دسترس خواهد بود.

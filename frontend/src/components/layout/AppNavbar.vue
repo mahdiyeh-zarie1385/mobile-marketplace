@@ -32,6 +32,7 @@ async function logout(): Promise<void> {
 
     <nav class="nav-links" aria-label="منوی اصلی">
       <RouterLink to="/products">فروشگاه</RouterLink>
+      <RouterLink v-if="store.token" to="/cart">سبد خرید</RouterLink>
       <RouterLink v-if="isAdmin" to="/admin" data-test="admin-link">
         پنل مدیریت
       </RouterLink>

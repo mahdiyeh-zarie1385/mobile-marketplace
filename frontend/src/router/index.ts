@@ -6,6 +6,7 @@ import AdminDashboardPage from '../modules/admin/pages/AdminDashboardPage.vue'
 import { hasAdminRole } from '../modules/admin/guard'
 import LoginPage from '../modules/auth/pages/LoginPage.vue'
 import ProfilePage from '../modules/auth/pages/ProfilePage.vue'
+import CartPage from '../modules/cart/pages/CartPage.vue'
 import DashboardPage from '../modules/dashboard/pages/DashboardPage.vue'
 import SellerDashboardPage from '../modules/dashboard/pages/SellerDashboardPage.vue'
 import RegisterPage from '../modules/auth/pages/RegisterPage.vue'
@@ -28,6 +29,12 @@ export const router = createRouter({
       name: 'admin',
       component: AdminDashboardPage,
       meta: { requiresAuth: true, requiresAdmin: true },
+    },
+    {
+      path: '/cart',
+      name: 'cart',
+      component: CartPage,
+      meta: { requiresAuth: true },
     },
     {
       path: '/dashboard',

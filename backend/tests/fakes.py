@@ -174,6 +174,34 @@ class FakeSellerProfileStore:
         return len(self._by_user)
 
 
+class FakeCouponRepository:
+    def __init__(self) -> None:
+        self._items: dict[str, object] = {}
+
+    def add(self, coupon: object) -> object:
+        self._items[str(coupon.code)] = coupon  # type: ignore[attr-defined]
+        return coupon
+
+    def get_by_code(self, code: str) -> object | None:
+        return self._items.get(code.strip().upper())
+
+    def get_by_id(self, coupon_id: object) -> object | None:
+        for coupon in self._items.values():
+            if str(coupon.id) == str(coupon_id):  # type: ignore[attr-defined]
+                return coupon
+        return None
+
+    def list_all(self, limit: int, offset: int) -> list[object]:
+        return list(self._items.values())[offset : offset + limit]
+
+    def count_all(self) -> int:
+        return len(self._items)
+
+    def save(self, coupon: object) -> object:
+        self._items[str(coupon.code)] = coupon  # type: ignore[attr-defined]
+        return coupon
+
+
 class FakeAuditLogRepository:
     def __init__(self) -> None:
         self.entries: list[object] = []

@@ -1,6 +1,6 @@
 """Pydantic request/response schemas. ORM objects are never returned directly."""
 
-from datetime import datetime
+from datetime import date, datetime
 from uuid import UUID
 
 from pydantic import BaseModel, Field, field_validator
@@ -153,6 +153,46 @@ class AiDescriptionRequest(BaseModel):
 class AiDescriptionResponse(BaseModel):
     description: str
     ai_mode: str
+
+
+class AdminCouponCreateRequest(BaseModel):
+    code: str = Field(min_length=3, max_length=32)
+    discount_percentage: int = Field(ge=1, le=100)
+    expiry_date: str
+
+
+class AdminCouponResponse(BaseModel):
+    id: UUID
+    code: str
+    discount_percentage: int
+    is_active: bool
+    expiry_date: date
+    created_at: datetime
+
+
+class AdminCouponListResponse(BaseModel):
+    items: list[AdminCouponResponse]
+    total: int
+
+
+class CartLineSchema(BaseModel):
+    title: str
+    unit_price_minor_units: int = Field(gt=0)
+    currency: str = "IRR"
+    quantity: int = Field(gt=0)
+
+
+class ApplyCouponRequest(BaseModel):
+    code: str = Field(min_length=3, max_length=32)
+    items: list[CartLineSchema]
+
+
+class ApplyCouponResponse(BaseModel):
+    original_total: int
+    discount_amount: int
+    final_total: int
+    currency: str
+    coupon_code: str
 
 
 class AdminUserResponse(BaseModel):
