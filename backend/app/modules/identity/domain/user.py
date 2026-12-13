@@ -19,6 +19,8 @@ class User:
     status: str = ACTIVE_STATUS
     roles: tuple[str, ...] = DEFAULT_ROLES
     email_verified: bool = False
+    full_name: str | None = None
+    seller_id: object | None = None
     created_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
 

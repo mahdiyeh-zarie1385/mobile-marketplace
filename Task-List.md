@@ -70,6 +70,7 @@ For every new feature:
 | F-027 | Detailed SRS user journeys (Buyer, Seller, Admin) | P3 | Done | F-026 | `docs/features/F-027-user-journeys/SPEC.md` | `docs/features/F-027-user-journeys/PLAN.md` |
 | F-028 | Playwright E2E tests for the three documented journeys | P2 | Done | F-027 | `docs/features/F-028-playwright-e2e/SPEC.md` | `docs/features/F-028-playwright-e2e/PLAN.md` |
 | F-029 | Advanced marketplace upgrade (UI/UX, catalog, AI, hardening) | P1 | Done | F-027, F-028 | `docs/features/F-029-advanced-marketplace/SPEC.md` | `docs/features/F-029-advanced-marketplace/PLAN.md` |
+| F-030 | RBAC enforcement regression + test-plan mapping | P0 | In Progress | F-002, F-003, F-004, F-010 | `docs/features/F-030-rbac-enforcement/SPEC.md` | `docs/features/F-030-rbac-enforcement/PLAN.md` |
 
 ## Current sprint
 
@@ -115,3 +116,6 @@ No sprint has been committed yet. Select work only from tasks whose status is `R
 | 2026-12-11 | Recorded exact Buyer AI assistant system-instruction logic in F-029 SPEC and ADR-0007: real catalog only, exact Tomans prices, discount percentages, honest out-of-stock reporting. Toman conversion source (D-4) pending decision before Phase 3. |
 | 2026-12-12 | F-029 Phase 3 done: server-side Gemini adapter with local fallback, Toman env rates, tested system instruction (real catalog/exact Toman/discount/out-of-stock), `/api/v1/ai/chat` + `/description`, seller description button, global buyer assistant widget. Backend 163 + frontend 72 tests pass; build clean. |
 | 2026-12-12 | F-029 Phase 4 done / feature complete: security review (role/ownership checks, rate limits, no key leakage, audit), router metadata + Product JSON-LD with honest availability. Backend 164 + frontend 76 tests pass; build clean. |
+| 2026-12-13 | F-030 Step 1 done: added 7 backend RBAC security regression tests (anonymous 401, non-admin 403, cross-seller 403, DB-authoritative admin role, no password hashes). Created docs/test-plan.md. Full backend suite 171 passed; no production change required. |
+| 2026-12-13 | F-030 Step 2 done: ADR-0008; Alembic 0006 adds users.full_name/seller_id, orders with buyer_user_id, order_items snapshots and composite indexes; orders domain + repository with 8 new tests. Backend 179 + frontend 76 tests pass; migration upgrade/downgrade verified. |
+| 2026-12-13 | F-030 Step 3 done: Playwright E2E covers login, seller adds product, admin approves seller; all 3 specs pass with msedge. Backend 179 + frontend 76 tests pass. |

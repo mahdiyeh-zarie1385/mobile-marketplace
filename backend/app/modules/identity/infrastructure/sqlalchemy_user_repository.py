@@ -19,6 +19,8 @@ def _to_domain(model: UserModel) -> User:
         status=model.status,
         roles=tuple(model.roles),
         email_verified=bool(model.email_verified),
+        full_name=model.full_name,
+        seller_id=model.seller_id,
         created_at=model.created_at,
         updated_at=model.updated_at,
     )
@@ -36,6 +38,8 @@ class SqlAlchemyUserRepository(UserRepository):
             status=user.status,
             roles=list(user.roles),
             email_verified=user.email_verified,
+            full_name=user.full_name,
+            seller_id=str(user.seller_id) if user.seller_id is not None else None,
             created_at=user.created_at,
             updated_at=user.updated_at,
         )

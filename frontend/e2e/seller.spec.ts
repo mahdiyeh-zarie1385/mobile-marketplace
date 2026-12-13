@@ -12,7 +12,7 @@ async function spaNavigate(page: Page, path: string): Promise<void> {
   }, path)
 }
 
-test('Seller: Register -> Login -> Create Profile', async ({ page }) => {
+test('Seller: Register -> Login -> Create Profile -> Add Product', async ({ page }) => {
   // Register + auto-login (F-002/F-023).
   await page.goto('/register')
   await page.getByLabel('ایمیل', { exact: true }).fill(email)
@@ -44,4 +44,19 @@ test('Seller: Register -> Login -> Create Profile', async ({ page }) => {
   await expect(page).toHaveURL(/\/seller\/dashboard$/)
   await expect(page.getByTestId('products-link')).toBeVisible()
   await expect(page.getByTestId('seller-stat').first()).toBeVisible()
+
+  // Critical flow: seller adds a product.
+  const productTitle = `قاب تست ${Date.now()}`
+  await spaNavigate(page, '/seller/products/new')
+  await page.locator('input[name="title"]').fill(productTitle)
+  await page.locator('textarea[name="description"]').fill('قاب محافظ با کیفیت بالا')
+  await page.locator('input[name="price"]').fill('199000')
+  await page.locator('input[name="stock_quantity"]').fill('12')
+  await page.locator('input[name="category"]').fill('قاب و محافظ')
+  await page.getByRole('button', { name: 'Save product' }).click()
+
+  await expect(page.getByTestId('success')).toBeVisible()
+
+  await spaNavigate(page, '/seller/products')
+  await expect(page.getByText(productTitle)).toBeVisible()
 })
