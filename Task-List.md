@@ -122,3 +122,4 @@ No sprint has been committed yet. Select work only from tasks whose status is `R
 | 2026-12-13 | F-030 Step 3 done: Playwright E2E covers login, seller adds product, admin approves seller; all 3 specs pass with msedge. Backend 179 + frontend 76 tests pass. |
 | 2026-12-13 | Added Mermaid flowchart diagrams for the Buyer, Seller, and Admin journeys in `docs/features/F-027-user-journeys/USER_JOURNEYS.md`; tables and narratives retained. |
 | 2026-12-13 | F-031 done: strict RBAC with Super Admin seed script (password from env), buyer-only default role, admin product removal endpoint + audit, admin-only navbar link, 7 new tests. Backend 184 + frontend 78 tests pass; build clean. |
+| 2026-12-13 | Database cleanup: added `scripts/cleanup_test_users.py`, removed 11 `@example.com` test users and 1 extra admin account, with their seller profiles/products; backup saved before deletion. Only zariemahdiyeh@gmail.com remains; audit logs preserved. |
