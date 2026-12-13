@@ -51,6 +51,7 @@ Domain modules: `identity`, `sellers`, `catalog`, `admin`, `ai`, `notifications`
 - `0005` — Short-lived JWT access tokens, in-memory browser storage, ADR-defined refresh strategy.
 - `0006` — Admin role and privileged access; roles read from DB on every request.
 - `0007` — Server-side Gemini integration; API key never reaches the frontend; local fallback and rate limits.
+- `0008` — Orders schema and buyer ownership (`buyer_user_id`, snapshot line items, FK delete rules).
 
 ### 2.3 Cross-cutting rules
 
@@ -93,6 +94,8 @@ Domain modules: `identity`, `sellers`, `catalog`, `admin`, `ai`, `notifications`
 - **Dashboards (F-023/F-026):** role-aware post-login redirects; buyer, seller, and admin dashboards with SRS-aligned stats, quick actions, and attention panels.
 
 ### 4.2 Advanced upgrade (F-029)
+
+**Feature highlights:** **RBAC security** (401/403 enforcement with regression tests and DB-authoritative roles), **Playwright E2E** (login, seller adds product, admin approves seller), **Skeleton loading** (Digikala-style shimmer cards), **Dark mode** (persisted RTL theme), and the **Gemini AI Assistant** (catalog-grounded, Toman prices, honest stock reporting, server-side key isolation).
 
 **Phase 1 — UI/UX**
 - Fully responsive RTL layout down to 360px.
@@ -163,8 +166,8 @@ Money fields use decimal strings plus explicit currency codes; archived products
 │   │   ├── api/v1/            # auth, sellers, products, catalog, admin, ai
 │   │   ├── core/              # config, error envelope
 │   │   ├── infrastructure/    # SQLAlchemy models, database
-│   │   └── modules/           # identity, sellers, catalog, admin, ai
-│   ├── migrations/versions/   # Alembic revisions 0001…0005
+│   │   └── modules/           # identity, sellers, catalog, orders, admin, ai
+│   ├── migrations/versions/   # Alembic revisions 0001…0006
 │   ├── scripts/seed_admin.py  # one-time admin bootstrap
 │   └── tests/                 # pytest unit / integration / contract
 ├── frontend/
@@ -248,7 +251,7 @@ npm run test:e2e
 
 Latest verified results:
 
-- Backend: **164 passed**
+- Backend: **179 passed**
 - Frontend: **76 passed** across 19 files
 - Playwright: **3 journey specs** (buyer, seller, admin)
 - Build: clean
@@ -271,4 +274,4 @@ Latest verified results:
 2. **Commerce correctness** — exact money arithmetic, snapshots, soft deletion, stock constraints, audit records.
 3. **Advanced UX** — Persian RTL interface, dark mode, skeletons, toasts, responsive grids, AI assistance.
 4. **AI with safety** — server-side key isolation, catalog-grounded prompt rules, deterministic fallback, Toman price policy.
-5. **Engineering discipline** — SPEC/PLAN/ADR gates, TDD evidence at every layer, 240 automated tests (164 backend + 76 frontend) plus 3 E2E journeys, documented migrations and rollback notes.
+5. **Engineering discipline** — SPEC/PLAN/ADR gates, TDD evidence at every layer, 255 automated tests (179 backend + 76 frontend) plus 3 E2E journeys, documented migrations and rollback notes.
