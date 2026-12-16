@@ -57,6 +57,35 @@ def test_create_coupon_normalizes_code_and_validates_percentage() -> None:
         create_coupon("CODE", 101, future())
 
 
+def test_create_coupon_accepts_common_date_formats() -> None:
+    # Reported failure: an admin entered 12/14/2026 (MM/DD/YYYY).
+    assert create_coupon("OFF10", 20, "12/14/2026").expiry_date == date(2026, 12, 14)
+    assert create_coupon("OFF10", 20, "2026-12-14").expiry_date == date(2026, 12, 14)
+    assert create_coupon("OFF10", 20, "2026/12/14").expiry_date == date(2026, 12, 14)
+
+
+def test_create_coupon_rejects_invalid_expiry_with_clear_message() -> None:
+    with pytest.raises(CouponValidationError, match=r"YYYY-MM-DD.*MM/DD/YYYY"):
+        create_coupon("OFF10", 20, "14/12/2026")
+    with pytest.raises(CouponValidationError, match=r"YYYY-MM-DD.*MM/DD/YYYY"):
+        create_coupon("OFF10", 20, "  ")
+    with pytest.raises(CouponValidationError, match=r"YYYY-MM-DD.*MM/DD/YYYY"):
+        create_coupon("OFF10", 20, "not-a-date")
+
+
+def test_admin_create_coupon_endpoint_accepts_us_date_format() -> None:
+    client, _ = build_client(ADMIN)
+
+    response = client.post(
+        "/api/v1/admin/coupons",
+        json={"code": "off10", "discount_percentage": 20, "expiry_date": "12/14/2026"},
+    )
+
+    assert response.status_code == 201
+    assert response.json()["code"] == "OFF10"
+    assert response.json()["expiry_date"] == "2026-12-14"
+
+
 def test_apply_coupon_calculates_discount_in_minor_units() -> None:
     repo = FakeCouponRepository()
     repo.add(create_coupon("SAZAN25", 25, future()))

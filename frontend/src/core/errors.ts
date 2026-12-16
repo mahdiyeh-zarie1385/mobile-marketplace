@@ -24,6 +24,16 @@ export function mapAuthError(error: unknown): string {
   return (code && MESSAGES[code]) || 'Something went wrong. Please try again.'
 }
 
+interface ApiMessageFailure {
+  response?: { data?: { error?: { message?: unknown } } }
+}
+
+/** Prefer the server's explicit message so validation failures are diagnosable. */
+export function apiErrorMessage(error: unknown, fallback: string): string {
+  const message = (error as ApiMessageFailure)?.response?.data?.error?.message
+  return typeof message === 'string' && message.trim() ? message : fallback
+}
+
 const PERSIAN_MESSAGES: Record<string, string> = {
   AUTH_INVALID_CREDENTIALS: 'ایمیل یا رمز عبور اشتباه است.',
   AUTH_EMAIL_ALREADY_EXISTS: 'حسابی با این ایمیل از قبل وجود دارد.',

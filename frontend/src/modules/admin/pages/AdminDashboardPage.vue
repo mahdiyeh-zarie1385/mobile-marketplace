@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
 
+import { apiErrorMessage } from '../../../core/errors'
 import { adminApi } from '../api'
 import type { AdminCoupon, AdminProduct, AdminSeller, AdminUser } from '../types'
 
@@ -212,6 +213,10 @@ async function removeProduct(id: string): Promise<void> {
 
 async function createCoupon(): Promise<void> {
   error.value = null
+  if (!couponCode.value.trim() || !couponExpiry.value) {
+    error.value = 'کد کوپن و تاریخ انقضا را وارد کنید.'
+    return
+  }
   try {
     const created = await adminApi.createCoupon({
       code: couponCode.value.trim(),
@@ -222,8 +227,8 @@ async function createCoupon(): Promise<void> {
     couponCode.value = ''
     couponPercentage.value = '10'
     couponExpiry.value = ''
-  } catch {
-    error.value = 'ایجاد کوپن ناموفق بود.'
+  } catch (cause) {
+    error.value = apiErrorMessage(cause, 'ایجاد کوپن ناموفق بود.')
   }
 }
 
@@ -234,8 +239,8 @@ async function deactivateCoupon(id: string): Promise<void> {
     coupons.value = coupons.value.map((coupon) =>
       coupon.id === id ? updated : coupon,
     )
-  } catch {
-    error.value = 'غیرفعال کردن کوپن ناموفق بود.'
+  } catch (cause) {
+    error.value = apiErrorMessage(cause, 'غیرفعال کردن کوپن ناموفق بود.')
   }
 }
 
@@ -311,7 +316,9 @@ onMounted(refresh)
         </article>
       </section>
 
-      <p v-if="error" class="form-alert error" role="alert">{{ error }}</p>
+      <p v-if="error" class="form-alert error" data-test="admin-error" role="alert">
+        {{ error }}
+      </p>
       <p v-else-if="loading && activeTab !== 'overview'" class="admin-loading">
         در حال بارگذاری…
       </p>

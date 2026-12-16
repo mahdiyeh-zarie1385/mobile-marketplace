@@ -27,3 +27,4 @@
 - [x] Docs updated: `DATABASE-DESIGN.md` §6, `USER_JOURNEYS.md` buyer/admin steps and diagrams, README.
 - [x] Playwright E2E spec added: `frontend/e2e/coupons.spec.ts` (admin create/deactivate + buyer apply success/error).
 - [x] Committed and pushed to `mahdiyeh_hw2`.
+- [x] Bug fix 2026-12-16: `parse_expiry` accepts ISO, `YYYY/MM/DD` and `MM/DD/YYYY`; admin form shows the server message and checks for an empty expiry. Regression tests: 3 backend + 2 frontend. Final suites: backend 195 + frontend 83; build clean.

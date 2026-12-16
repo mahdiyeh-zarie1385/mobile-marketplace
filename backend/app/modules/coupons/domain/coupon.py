@@ -52,14 +52,28 @@ def normalize_code(raw: str) -> str:
     return code
 
 
+# Expiry dates arrive from <input type="date"> as ISO, but admins also paste
+# slash-formatted dates. Accept both and normalize to a single ISO representation.
+_EXPIRY_FORMATS = ("%Y-%m-%d", "%Y/%m/%d", "%m/%d/%Y")
+_EXPIRY_HINT = "Expiry date must be YYYY-MM-DD, YYYY/MM/DD or MM/DD/YYYY."
+
+
+def parse_expiry(raw: str) -> date:
+    """Parse a coupon expiry date, raising a stable validation error otherwise."""
+    value = raw.strip()
+    for fmt in _EXPIRY_FORMATS:
+        try:
+            return datetime.strptime(value, fmt).date()
+        except ValueError:
+            continue
+    raise CouponValidationError(_EXPIRY_HINT)
+
+
 def create_coupon(raw_code: str, discount_percentage: int, expiry: str) -> Coupon:
     code = normalize_code(raw_code)
     if not 1 <= discount_percentage <= 100:
         raise CouponValidationError("Discount percentage must be between 1 and 100.")
-    try:
-        expiry_date = date.fromisoformat(expiry)
-    except ValueError as exc:
-        raise CouponValidationError("Expiry date must be an ISO date.") from exc
+    expiry_date = parse_expiry(expiry)
     return Coupon(
         id=uuid4(),
         code=code,

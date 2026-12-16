@@ -94,7 +94,7 @@ Domain modules: `identity`, `sellers`, `catalog`, `orders`, `coupons`, `admin`, 
 - **Public catalog (F-005):** search by title/description, category/price/currency/discount filters, pagination and load-more, published-seller-only visibility.
 - **Admin panel (F-010):** admin-only API + `/admin` route, user/seller/product tables, approve/reject seller with audit records, operational metrics.
 - **Dashboards (F-023/F-026):** role-aware post-login redirects; buyer, seller, and admin dashboards with SRS-aligned stats, quick actions, and attention panels.
-- **Coupons (F-032):** admin-created discount codes with percentage, expiry, and active status; buyers apply one code per cart via `POST /api/v1/cart/apply-coupon`; exact minor-unit math and audited create/deactivate. client-side cart page at `/cart`.
+- **Coupons (F-032):** admin-created discount codes with percentage, expiry, and active status; buyers apply one code per cart via `POST /api/v1/cart/apply-coupon`; exact minor-unit math and audited create/deactivate. client-side cart page at `/cart`. Expiry accepts `YYYY-MM-DD`, `YYYY/MM/DD` or `MM/DD/YYYY` and is stored as ISO.
 
 ### 4.2 Advanced upgrade (F-029)
 
@@ -260,8 +260,8 @@ npm run test:e2e
 
 Latest verified results:
 
-- Backend: **192 passed**
-- Frontend: **81 passed** across 20 files
+- Backend: **195 passed**
+- Frontend: **83 passed** across 20 files
 - Playwright: **4 journey specs** (buyer, seller, admin, coupons)
 - Build: clean
 
@@ -283,4 +283,4 @@ Latest verified results:
 2. **Commerce correctness** — exact money arithmetic, snapshots, soft deletion, stock constraints, audit records.
 3. **Advanced UX** — Persian RTL interface, dark mode, skeletons, toasts, responsive grids, AI assistance.
 4. **AI with safety** — server-side key isolation, catalog-grounded prompt rules, deterministic fallback, Toman price policy.
-5. **Engineering discipline** — SPEC/PLAN/ADR gates, TDD evidence at every layer, 273 automated tests (192 backend + 81 frontend) plus 4 E2E journeys, documented migrations and rollback notes.
+5. **Engineering discipline** — SPEC/PLAN/ADR gates, TDD evidence at every layer, 278 automated tests (195 backend + 83 frontend) plus 4 E2E journeys, documented migrations and rollback notes.

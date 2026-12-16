@@ -82,6 +82,48 @@ describe('Coupon features', () => {
     expect(mockedAdmin.deactivateCoupon).toHaveBeenCalledWith(coupon.id)
   })
 
+  it('shows the backend validation message when coupon creation is rejected', async () => {
+    mockedAdmin.createCoupon.mockRejectedValue({
+      response: {
+        data: {
+          error: {
+            code: 'VALIDATION_ERROR',
+            message: 'Expiry date must be YYYY-MM-DD, YYYY/MM/DD or MM/DD/YYYY.',
+          },
+        },
+      },
+    })
+    const wrapper = mount(AdminDashboardPage)
+    await flushPromises()
+
+    await wrapper.get('[data-test="tab-coupons"]').trigger('click')
+    await flushPromises()
+    await wrapper.get('[data-test="coupon-code"]').setValue('off10')
+    await wrapper.get('[data-test="coupon-percentage"]').setValue('20')
+    await wrapper.get('[data-test="coupon-expiry"]').setValue('2026-12-14')
+    await wrapper.get('[data-test="create-coupon"]').trigger('click')
+    await flushPromises()
+
+    expect(wrapper.get('[data-test="admin-error"]').text()).toContain(
+      'Expiry date must be',
+    )
+  })
+
+  it('requires an expiry date before submitting the coupon form', async () => {
+    const wrapper = mount(AdminDashboardPage)
+    await flushPromises()
+
+    await wrapper.get('[data-test="tab-coupons"]').trigger('click')
+    await flushPromises()
+    await wrapper.get('[data-test="coupon-code"]').setValue('off10')
+    await wrapper.get('[data-test="coupon-percentage"]').setValue('20')
+    await wrapper.get('[data-test="create-coupon"]').trigger('click')
+    await flushPromises()
+
+    expect(mockedAdmin.createCoupon).not.toHaveBeenCalled()
+    expect(wrapper.get('[data-test="admin-error"]').text()).toContain('تاریخ انقضا')
+  })
+
   it('applies a coupon in the buyer cart and shows the discounted total', async () => {
     mockedCart.applyCoupon.mockResolvedValue({
       original_total: 20000,
