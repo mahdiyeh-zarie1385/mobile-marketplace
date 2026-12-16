@@ -25,13 +25,18 @@ export function mapAuthError(error: unknown): string {
 }
 
 interface ApiMessageFailure {
-  response?: { data?: { error?: { message?: unknown } } }
+  response?: {
+    status?: number
+    data?: { error?: { message?: unknown }; detail?: unknown }
+  }
 }
 
 /** Prefer the server's explicit message so validation failures are diagnosable. */
 export function apiErrorMessage(error: unknown, fallback: string): string {
-  const message = (error as ApiMessageFailure)?.response?.data?.error?.message
-  return typeof message === 'string' && message.trim() ? message : fallback
+  const failure = (error as ApiMessageFailure)?.response
+  const message = failure?.data?.error?.message ?? failure?.data?.detail
+  if (typeof message === 'string' && message.trim()) return message
+  return failure?.status ? `${fallback} (${failure.status})` : fallback
 }
 
 const PERSIAN_MESSAGES: Record<string, string> = {

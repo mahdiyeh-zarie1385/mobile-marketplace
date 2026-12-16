@@ -49,6 +49,31 @@ describe('API client base URL', () => {
     )
   })
 
+  it('logs the exact status and error message when a request fails', async () => {
+    const body = {
+      error: { code: 'VALIDATION_ERROR', message: 'Expiry date must be today or in the future.' },
+    }
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ ok: false, status: 422, json: async () => body }),
+    )
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {})
+
+    await expect(
+      apiClient.post('/admin/coupons', {
+        code: 'off',
+        discount_percentage: 20,
+        expiry_date: '2026-12-30',
+      }),
+    ).rejects.toBeDefined()
+
+    expect(log).toHaveBeenCalledWith('[api]', '/admin/coupons', 422, {
+      code: 'VALIDATION_ERROR',
+      message: 'Expiry date must be today or in the future.',
+    })
+    log.mockRestore()
+  })
+
   it('ignores VITE_API_BASE_URL and always targets the local backend', async () => {
     vi.stubEnv('VITE_API_BASE_URL', 'http://wrong.example/v1/models')
     vi.resetModules()

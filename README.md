@@ -199,7 +199,7 @@ cd backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install fastapi pydantic sqlalchemy alembic pyjwt argon2-cffi httpx pytest
-python -m alembic upgrade head
+python -m alembic upgrade head   # run after every pull; coupon APIs 500 without 0007
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
 ```
 
@@ -261,7 +261,7 @@ npm run test:e2e
 Latest verified results:
 
 - Backend: **197 passed**
-- Frontend: **85 passed** across 20 files
+- Frontend: **90 passed** across 21 files
 - Playwright: **4 journey specs** (buyer, seller, admin, coupons)
 - Build: clean
 
@@ -283,4 +283,4 @@ Latest verified results:
 2. **Commerce correctness** — exact money arithmetic, snapshots, soft deletion, stock constraints, audit records.
 3. **Advanced UX** — Persian RTL interface, dark mode, skeletons, toasts, responsive grids, AI assistance.
 4. **AI with safety** — server-side key isolation, catalog-grounded prompt rules, deterministic fallback, Toman price policy.
-5. **Engineering discipline** — SPEC/PLAN/ADR gates, TDD evidence at every layer, 282 automated tests (197 backend + 85 frontend) plus 4 E2E journeys, documented migrations and rollback notes.
+5. **Engineering discipline** — SPEC/PLAN/ADR gates, TDD evidence at every layer, 287 automated tests (197 backend + 90 frontend) plus 4 E2E journeys, documented migrations and rollback notes.
