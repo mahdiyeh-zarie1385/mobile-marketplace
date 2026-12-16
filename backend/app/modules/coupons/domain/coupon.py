@@ -74,6 +74,8 @@ def create_coupon(raw_code: str, discount_percentage: int, expiry: str) -> Coupo
     if not 1 <= discount_percentage <= 100:
         raise CouponValidationError("Discount percentage must be between 1 and 100.")
     expiry_date = parse_expiry(expiry)
+    if expiry_date < date.today():
+        raise CouponValidationError("Expiry date must be today or in the future.")
     return Coupon(
         id=uuid4(),
         code=code,

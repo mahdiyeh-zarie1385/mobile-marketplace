@@ -100,7 +100,7 @@ describe('Coupon features', () => {
     await flushPromises()
     await wrapper.get('[data-test="coupon-code"]').setValue('off10')
     await wrapper.get('[data-test="coupon-percentage"]').setValue('20')
-    await wrapper.get('[data-test="coupon-expiry"]').setValue('2026-12-14')
+    await wrapper.get('[data-test="coupon-expiry"]').setValue('2030-12-31')
     await wrapper.get('[data-test="create-coupon"]').trigger('click')
     await flushPromises()
 
@@ -122,6 +122,36 @@ describe('Coupon features', () => {
 
     expect(mockedAdmin.createCoupon).not.toHaveBeenCalled()
     expect(wrapper.get('[data-test="admin-error"]').text()).toContain('تاریخ انقضا')
+  })
+
+  it('warns when the coupon expiry is in the past and blocks submission', async () => {
+    const wrapper = mount(AdminDashboardPage)
+    await flushPromises()
+
+    await wrapper.get('[data-test="tab-coupons"]').trigger('click')
+    await flushPromises()
+    await wrapper.get('[data-test="coupon-code"]').setValue('off10')
+    await wrapper.get('[data-test="coupon-percentage"]').setValue('20')
+    await wrapper.get('[data-test="coupon-expiry"]').setValue('2020-01-01')
+    await wrapper.get('[data-test="create-coupon"]').trigger('click')
+    await flushPromises()
+
+    expect(mockedAdmin.createCoupon).not.toHaveBeenCalled()
+    expect(wrapper.get('[data-test="admin-error"]').text()).toContain(
+      'امروز یا آینده',
+    )
+  })
+
+  it('limits the expiry picker to today or later', async () => {
+    const wrapper = mount(AdminDashboardPage)
+    await flushPromises()
+
+    await wrapper.get('[data-test="tab-coupons"]').trigger('click')
+    await flushPromises()
+
+    const now = new Date()
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+    expect(wrapper.get('[data-test="coupon-expiry"]').attributes('min')).toBe(today)
   })
 
   it('applies a coupon in the buyer cart and shows the discounted total', async () => {

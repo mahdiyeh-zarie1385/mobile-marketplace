@@ -18,6 +18,10 @@ const coupons = ref<AdminCoupon[]>([])
 const couponCode = ref('')
 const couponPercentage = ref('10')
 const couponExpiry = ref('')
+
+// Match the backend's date.today() rule: today is allowed, earlier dates are not.
+const now = new Date()
+const minExpiryDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
 const rejectReason = ref('')
 const searchQuery = ref('')
 const currentPage = ref(1)
@@ -215,6 +219,14 @@ async function createCoupon(): Promise<void> {
   error.value = null
   if (!couponCode.value.trim() || !couponExpiry.value) {
     error.value = 'کد کوپن و تاریخ انقضا را وارد کنید.'
+    return
+  }
+  // Only compare ISO values; slash formats are validated authoritatively by the API.
+  if (
+    /^\d{4}-\d{2}-\d{2}$/.test(couponExpiry.value) &&
+    couponExpiry.value < minExpiryDate
+  ) {
+    error.value = 'تاریخ انقضا باید امروز یا آینده باشد.'
     return
   }
   try {
@@ -489,6 +501,7 @@ onMounted(refresh)
             v-model="couponExpiry"
             data-test="coupon-expiry"
             type="date"
+            :min="minExpiryDate"
             aria-label="تاریخ انقضا"
           />
           <button type="button" data-test="create-coupon" @click="createCoupon">

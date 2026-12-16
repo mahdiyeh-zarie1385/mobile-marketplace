@@ -38,8 +38,17 @@ LINES = [
 ]
 
 
+def future_date() -> date:
+    return date.today() + timedelta(days=30)
+
+
 def future() -> str:
-    return (date.today() + timedelta(days=30)).isoformat()
+    return future_date().isoformat()
+
+
+def future_us() -> str:
+    day = future_date()
+    return f"{day.month:02d}/{day.day:02d}/{day.year}"
 
 
 def test_create_coupon_normalizes_code_and_validates_percentage() -> None:
@@ -58,10 +67,22 @@ def test_create_coupon_normalizes_code_and_validates_percentage() -> None:
 
 
 def test_create_coupon_accepts_common_date_formats() -> None:
-    # Reported failure: an admin entered 12/14/2026 (MM/DD/YYYY).
-    assert create_coupon("OFF10", 20, "12/14/2026").expiry_date == date(2026, 12, 14)
-    assert create_coupon("OFF10", 20, "2026-12-14").expiry_date == date(2026, 12, 14)
-    assert create_coupon("OFF10", 20, "2026/12/14").expiry_date == date(2026, 12, 14)
+    day = future_date()
+    assert create_coupon("OFF10", 20, future_us()).expiry_date == day
+    assert create_coupon("OFF10", 20, day.isoformat()).expiry_date == day
+    assert create_coupon("OFF10", 20, day.strftime("%Y/%m/%d")).expiry_date == day
+
+
+def test_create_coupon_rejects_past_expiry_but_allows_today() -> None:
+    with pytest.raises(CouponValidationError, match="today or in the future"):
+        create_coupon("OFF10", 20, "12/14/2026")
+
+    yesterday = (date.today() - timedelta(days=1)).isoformat()
+    with pytest.raises(CouponValidationError, match="today or in the future"):
+        create_coupon("OFF10", 20, yesterday)
+
+    # A coupon expiring today is still usable until the day ends (is_usable uses >=).
+    assert create_coupon("OFF10", 20, date.today().isoformat()).expiry_date == date.today()
 
 
 def test_create_coupon_rejects_invalid_expiry_with_clear_message() -> None:
@@ -78,12 +99,29 @@ def test_admin_create_coupon_endpoint_accepts_us_date_format() -> None:
 
     response = client.post(
         "/api/v1/admin/coupons",
-        json={"code": "off10", "discount_percentage": 20, "expiry_date": "12/14/2026"},
+        json={
+            "code": "off10",
+            "discount_percentage": 20,
+            "expiry_date": future_us(),
+        },
     )
 
     assert response.status_code == 201
     assert response.json()["code"] == "OFF10"
-    assert response.json()["expiry_date"] == "2026-12-14"
+    assert response.json()["expiry_date"] == future_date().isoformat()
+
+
+def test_admin_create_coupon_endpoint_rejects_past_expiry() -> None:
+    client, _ = build_client(ADMIN)
+
+    response = client.post(
+        "/api/v1/admin/coupons",
+        json={"code": "off10", "discount_percentage": 20, "expiry_date": "12/14/2026"},
+    )
+
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert "today or in the future" in response.json()["error"]["message"]
 
 
 def test_apply_coupon_calculates_discount_in_minor_units() -> None:
@@ -103,7 +141,10 @@ def test_inactive_and_expired_coupons_are_rejected() -> None:
     inactive = create_coupon("OFF", 10, future())
     inactive.is_active = False
     repo.add(inactive)
-    repo.add(create_coupon("OLD", 10, (date.today() - timedelta(days=1)).isoformat()))
+    # Creation now rejects past dates, so simulate a coupon that expired over time.
+    expired = create_coupon("OLD", 10, future())
+    expired.expiry_date = date.today() - timedelta(days=1)
+    repo.add(expired)
 
     with pytest.raises(CouponInvalidError):
         ApplyCoupon(repo).execute("OFF", LINES)

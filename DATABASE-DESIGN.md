@@ -204,7 +204,7 @@ Implemented in the FastAPI/SQLAlchemy backend via Alembic revision `0007_create_
 | `code` | `string` | **UK**, indexed | Normalized (trim + uppercase), 3–32 chars of A–Z, 0–9 or `-`. |
 | `discount_percentage` | `integer` | CHECK 1–100 | Percentage discount applied once per cart. |
 | `is_active` | `boolean` | — | Admin can deactivate without deleting history. |
-| `expiry_date` | `date` | — | Stored as ISO `YYYY-MM-DD`; creation accepts `YYYY-MM-DD`, `YYYY/MM/DD` or `MM/DD/YYYY` and normalizes. Codes are rejected on/after expiry. |
+| `expiry_date` | `date` | — | Stored as ISO `YYYY-MM-DD`; creation accepts `YYYY-MM-DD`, `YYYY/MM/DD` or `MM/DD/YYYY` and normalizes. Past dates are rejected at creation (today is allowed); codes are rejected on/after expiry. |
 | `created_at` | `datetime` (UTC) | — | Creation timestamp. |
 | `updated_at` | `datetime` (UTC) | — | Last change timestamp. |
 

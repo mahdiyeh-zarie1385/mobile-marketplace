@@ -27,7 +27,8 @@ Add marketplace coupon codes: an admin-managed coupon table, a cart coupon-valid
 - Only `admin` role may create/list/deactivate coupons.
 - Expired or inactive codes are rejected with a stable error code.
 - **Expiry parsing (bug fix 2026-12-16):** the create endpoint accepts `YYYY-MM-DD` (canonical), `YYYY/MM/DD`, and `MM/DD/YYYY` (e.g. `12/14/2026`) and stores the normalized ISO date. Anything else returns 422 `VALIDATION_ERROR` with the message `Expiry date must be YYYY-MM-DD, YYYY/MM/DD or MM/DD/YYYY.`. Ambiguous `DD/MM/YYYY` is deliberately not accepted.
-- The admin form requires a non-empty expiry and displays the server's validation message instead of a generic failure.
+- **No past expiry (approved 2026-12-16):** `expiry_date < today` is rejected with 422 `VALIDATION_ERROR` and the message `Expiry date must be today or in the future.` An expiry equal to today is allowed because `is_usable()` uses `>=`.
+- The admin form requires a non-empty expiry, sets `min` on the date picker to today, blocks earlier dates client-side with a Persian warning, and displays the server's validation message instead of a generic failure.
 - Discount is computed with integer minor units; no float money arithmetic.
 - One coupon per cart; no stacking in this increment.
 - Cart contents do not reserve inventory (BR-005).
@@ -42,5 +43,5 @@ Add marketplace coupon codes: an admin-managed coupon table, a cart coupon-valid
 - **D-1:** Client-side/local cart (Pinia + `localStorage`); no persisted backend cart in this increment.
 - **D-2:** One coupon applies to the entire cart once; no stacking or per-item selection.
 
-## 6. Open question (not implemented)
-- Should creation reject an expiry date in the past? Current behavior accepts it, so such a coupon is stored but cannot be applied (`COUPON_INVALID`). This needs a product decision before adding the rule.
+## 6. Decisions log
+- **D-3 (2026-12-16):** past expiry dates are rejected at creation in both layers. Backend is authoritative; the frontend warning and `min` attribute are usability only.
